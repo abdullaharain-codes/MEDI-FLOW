@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-01 Staff sign-in — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex flex-col justify-center items-center p-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="w-full max-w-md flex flex-col gap-lg">
+    <!-- Brand Header -->
+    <header class="flex items-center gap-sm">
+      <div class="w-9 h-9 rounded-control bg-primary flex items-center justify-center text-on-primary">
+        <i data-lucide="activity" class="w-5 h-5" aria-hidden="true"></i>
+      </div>
+      <div class="flex flex-col">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Staff Portal · Pakistan Clinics</span>
+      </div>
+    </header>
+
+    <!-- Account Locked Banner (15 minutes) -->
+    <div id="lockout-alert" role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="flex items-start gap-md p-lg rounded-card bg-danger-container border border-danger text-on-danger-container">
+      <i data-lucide="shield-alert" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+      <div class="flex flex-col gap-xs flex-1">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm">Account locked for 15 minutes</span>
+        <span data-design-text-token="body-sm" class="text-body-sm">
+          Too many unsuccessful sign-in attempts for <span class="font-medium">tariq.mahmood@mediflow.pk</span>. Try again at <span class="tabular-nums font-medium">16:45 PKT</span> or contact your branch manager.
+        </span>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;lockout-alert&#39;).hidden = true" aria-label="Dismiss lockout notice" class="text-on-danger-container hover:opacity-80 p-xs rounded-sm">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Sign-in Card -->
+    <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-divider rounded-card p-xl flex flex-col gap-xl">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Staff sign-in</h1>
+        <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+          Enter your clinic credentials and authenticator verification code.
+        </p>
+      </div>
+
+      <form class="flex flex-col gap-lg" onsubmit="event.preventDefault();">
+        <!-- Step 1: Email & Password -->
+        <div class="flex flex-col gap-lg">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Work email</span>
+            <input type="email" value="tariq.mahmood@mediflow.pk" placeholder="name@mediflow.pk" inputmode="email" autocomplete="username" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</span>
+              <a href="#reset" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">Reset password</a>
+            </div>
+            <div class="relative flex items-center">
+              <input id="password-input" type="password" value="••••••••••••" autocomplete="current-password" class="w-full px-md py-sm pr-3xl rounded-control bg-surface border border-input-border text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" onclick="togglePassword()" aria-label="Show password" class="absolute right-md text-secondary-text hover:text-on-surface">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </label>
+        </div>
+
+        <hr class="border-divider">
+
+        <!-- Step 2: 6-digit Authenticator Code / Recovery Code -->
+        <div id="totp-section" class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <label for="totp-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">
+              6-digit authenticator code
+            </label>
+            <button type="button" onclick="toggleRecoveryMode(true)" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">
+              Use a recovery code
+            </button>
+          </div>
+          <input id="totp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full px-md py-sm rounded-control bg-surface border border-input-border font-mono text-mono-md text-on-surface tracking-widest tabular-nums placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+          <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+            Open your authenticator app and enter the current 6-digit code.
+          </span>
+        </div>
+
+        <div id="recovery-section" class="flex flex-col gap-sm" hidden>
+          <div class="flex items-center justify-between">
+            <label for="recovery-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">
+              Recovery code
+            </label>
+            <button type="button" onclick="toggleRecoveryMode(false)" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">
+              Use authenticator code
+            </button>
+          </div>
+          <input id="recovery-input" type="text" placeholder="MF9K-42LP" class="w-full px-md py-sm rounded-control bg-surface border border-input-border font-mono text-mono-md text-on-surface uppercase placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+          <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+            Enter one of your 10 single-use recovery codes.
+          </span>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change">
+          <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Sign in to MediFlow</span>
+        </button>
+      </form>
+    </section>
+
+    <footer class="flex items-center justify-between text-body-sm text-secondary-text">
+      <span data-design-text-token="body-sm">Need help? Contact IT Desk · Ext 402</span>
+      <button type="button" onclick="document.getElementById(&#39;lockout-alert&#39;).hidden = false" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">
+        Show lockout notice
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    function togglePassword() {
+      const input = document.getElementById('password-input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+    function toggleRecoveryMode(useRecovery) {
+      document.getElementById('totp-section').hidden = useRecovery;
+      document.getElementById('recovery-section').hidden = !useRecovery;
+    }
+  </script>
+
+
+</body></html>

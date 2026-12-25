@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MD-01 Emergency access review — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#appointments" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Appointments</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Clinical Governance</span>
+          <a href="#emergency-review" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="shield-alert" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Emergency access</span>
+          </a>
+          <a href="#staff" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Staff and roles</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg shrink-0">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search audit logs</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search by user, patient MR#, or reason..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Medical Director</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">NH</div>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface font-medium">Dr. Nadia Hussain</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 p-xl flex flex-col gap-lg">
+      <div class="flex items-center justify-between gap-md flex-wrap">
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Emergency access review</h1>
+          <p class="text-body-sm text-secondary-text">Audit 4-hour emergency break-glass record access events and record clinical governance outcomes.</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <section class="bg-surface border border-divider rounded-card p-md flex items-center justify-between gap-md flex-wrap">
+        <div class="flex items-center gap-sm flex-wrap">
+          <select class="pl-md pr-3xl py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option>All outcomes</option>
+            <option>Pending review</option>
+            <option>Justified</option>
+            <option>Flagged</option>
+          </select>
+          <select class="pl-md pr-3xl py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option>All branches</option>
+            <option>LHR01 Gulberg</option>
+            <option>LHR02 Johar Town</option>
+          </select>
+        </div>
+        <span class="text-body-sm text-secondary-text">3 events · Review required within 24 hours</span>
+      </section>
+
+      <!-- Emergency Access Log Table -->
+      <section class="bg-surface border border-divider rounded-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-divider text-label-sm text-secondary-text uppercase">
+                <th class="py-sm px-md font-medium">User</th>
+                <th class="py-sm px-md font-medium">Patient</th>
+                <th class="py-sm px-md font-medium">Reason</th>
+                <th class="py-sm px-md font-medium">Access time</th>
+                <th class="py-sm px-md font-medium">Review due</th>
+                <th class="py-sm px-md font-medium">Outcome</th>
+                <th class="py-sm px-md font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider text-body-sm">
+              <tr class="hover:bg-page">
+                <td class="py-md px-md align-top">
+                  <div class="font-medium text-on-surface">Dr. Ayesha Siddiqui</div>
+                  <div class="text-label-sm text-secondary-text">General OPD · LHR01</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="font-medium text-on-surface">Tariq Mahmood</div>
+                  <div class="font-mono text-mono-sm text-secondary-text">MR-2026-01482</div>
+                </td>
+                <td class="py-md px-md align-top text-on-surface max-w-xs">
+                  Acute chest discomfort reported at triage desk
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="text-on-surface">23 Dec 2026</div>
+                  <div class="text-label-sm text-secondary-text">09:42 AM · 4h window</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="text-warning font-medium">24 Dec 2026</div>
+                  <div class="text-label-sm text-secondary-text">09:42 AM</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <span class="px-sm py-0.5 rounded-control bg-warning-container text-warning text-label-sm font-medium">Pending review</span>
+                </td>
+                <td class="py-md px-md align-top text-right">
+                  <div class="inline-flex items-center gap-xs">
+                    <button type="button" class="px-sm py-xs rounded-control bg-primary text-on-primary text-label-sm font-medium">Justified</button>
+                    <button type="button" class="px-sm py-xs rounded-control border border-danger/40 text-danger text-label-sm hover:bg-danger-container">Flag</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-page">
+                <td class="py-md px-md align-top">
+                  <div class="font-medium text-on-surface">Dr. Salman Ashraf</div>
+                  <div class="text-label-sm text-secondary-text">Cardiology · LHR02</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="font-medium text-on-surface">Usman Farooq</div>
+                  <div class="font-mono text-mono-sm text-secondary-text">MR-2025-07812</div>
+                </td>
+                <td class="py-md px-md align-top text-on-surface max-w-xs">
+                  Covering colleague&#39;s emergency ECG review
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="text-on-surface">22 Dec 2026</div>
+                  <div class="text-label-sm text-secondary-text">03:15 PM · 4h window</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="text-on-surface">23 Dec 2026</div>
+                  <div class="text-label-sm text-secondary-text">Reviewed 09:00 AM</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <span class="px-sm py-0.5 rounded-control bg-success-container text-success text-label-sm font-medium">Justified</span>
+                </td>
+                <td class="py-md px-md align-top text-right">
+                  <span class="text-label-sm text-secondary-text">Closed</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-page">
+                <td class="py-md px-md align-top">
+                  <div class="font-medium text-on-surface">Hina Tariq</div>
+                  <div class="text-label-sm text-secondary-text">Nurse · LHR01</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="font-medium text-on-surface">Ayesha Noor</div>
+                  <div class="font-mono text-mono-sm text-secondary-text">MR-2026-00981</div>
+                </td>
+                <td class="py-md px-md align-top text-on-surface max-w-xs">
+                  Checked wrong patient MRN during walk-in lookup
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="text-on-surface">21 Dec 2026</div>
+                  <div class="text-label-sm text-secondary-text">11:05 AM · 4h window</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <div class="text-on-surface">22 Dec 2026</div>
+                  <div class="text-label-sm text-secondary-text">Reviewed 22 Dec</div>
+                </td>
+                <td class="py-md px-md align-top">
+                  <span class="px-sm py-0.5 rounded-control bg-danger-container text-danger text-label-sm font-medium">Flagged</span>
+                </td>
+                <td class="py-md px-md align-top text-right">
+                  <span class="text-label-sm text-danger">Escalated</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AD-01 Lab test catalog — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#lab" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="flask-conical" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Laboratory</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Administration</span>
+          <a href="#lab-catalog" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="test-tubes" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Lab test catalog</span>
+          </a>
+          <a href="#medicines" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="pill" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Medicines</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Organization and branches</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg shrink-0">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search catalog</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search tests, panels, or parameters..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Organization Admin</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">KM</div>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface font-medium">Dr. Kamran Malik</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 p-xl flex flex-col gap-lg">
+      <div class="flex items-center justify-between gap-md flex-wrap">
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Lab test catalog</h1>
+          <p class="text-body-sm text-secondary-text">Configure tests, panels, specimen requirements, age/sex reference ranges, and critical limits.</p>
+        </div>
+        <button type="button" class="inline-flex items-center gap-sm px-md py-sm rounded-control bg-primary text-on-primary text-body-sm font-medium hover:opacity-95">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Add test / panel</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Tests & Panels List (Left 4 cols) -->
+        <section class="lg:col-span-4 bg-surface border border-divider rounded-card overflow-hidden">
+          <div class="px-lg py-md border-b border-divider flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tests &amp; panels</h2>
+            <span class="text-label-sm text-secondary-text">4 active</span>
+          </div>
+          <div class="divide-y divide-divider">
+            <div class="p-md bg-primary-container flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-on-surface">Complete Blood Count (CBC)</span>
+                <span class="px-sm py-0.5 rounded-control bg-surface text-primary text-label-sm font-medium">Panel</span>
+              </div>
+              <div class="text-label-sm text-secondary-text">EDTA (Purple) · 4 parameters</div>
+            </div>
+            <div class="p-md hover:bg-page flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-on-surface">Fasting Blood Glucose</span>
+                <span class="px-sm py-0.5 rounded-control bg-surface-subtle text-secondary-text text-label-sm font-medium">Single</span>
+              </div>
+              <div class="text-label-sm text-secondary-text">Fluoride (Grey) · 8–10 hr fast</div>
+            </div>
+            <div class="p-md hover:bg-page flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-on-surface">Lipid Profile</span>
+                <span class="px-sm py-0.5 rounded-control bg-surface-subtle text-secondary-text text-label-sm font-medium">Panel</span>
+              </div>
+              <div class="text-label-sm text-secondary-text">SST (Gold) · 10–12 hr fast</div>
+            </div>
+            <div class="p-md hover:bg-page flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-on-surface">HbA1c</span>
+                <span class="px-sm py-0.5 rounded-control bg-surface-subtle text-secondary-text text-label-sm font-medium">Single</span>
+              </div>
+              <div class="text-label-sm text-secondary-text">EDTA (Purple) · No fasting</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel Detail & Parameters (Right 8 cols) -->
+        <section class="lg:col-span-8 bg-surface border border-divider rounded-card overflow-hidden flex flex-col">
+          <div class="p-lg border-b border-divider flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-md">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Complete Blood Count (CBC)</h2>
+                <span class="font-mono text-mono-sm text-secondary-text">Code: LAB-HEM-CBC · Panel</span>
+              </div>
+              <button type="button" class="px-md py-xs rounded-control border border-divider bg-surface text-body-sm font-medium text-on-surface hover:bg-surface-subtle">Edit test</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-md text-body-sm">
+              <div class="p-sm rounded-control bg-page border border-divider">
+                <div class="text-label-sm text-secondary-text">Specimen</div>
+                <div class="font-medium text-on-surface">Whole blood · EDTA tube (Purple top, 3 mL)</div>
+              </div>
+              <div class="p-sm rounded-control bg-page border border-divider">
+                <div class="text-label-sm text-secondary-text">Preparation instructions</div>
+                <div class="font-medium text-on-surface">No fasting required. Avoid vigorous exercise 2 hrs prior.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-divider text-label-sm text-secondary-text uppercase">
+                  <th class="py-sm px-md font-medium">Parameter</th>
+                  <th class="py-sm px-md font-medium">Units</th>
+                  <th class="py-sm px-md font-medium">Reference ranges (Age / Sex)</th>
+                  <th class="py-sm px-md font-medium">Critical limits</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-divider text-body-sm">
+                <tr>
+                  <td class="py-md px-md font-medium text-on-surface">Haemoglobin (Hb)</td>
+                  <td class="py-md px-md text-secondary-text">g/dL</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-on-surface">
+                    <div>Adult M: 13.5 – 17.5</div>
+                    <div>Adult F: 12.0 – 15.5</div>
+                    <div>Child (1–12y): 11.5 – 14.5</div>
+                  </td>
+                  <td class="py-md px-md font-mono text-mono-sm text-danger">&lt; 7.0 or &gt; 20.0</td>
+                </tr>
+                <tr>
+                  <td class="py-md px-md font-medium text-on-surface">White Blood Cell Count (WBC)</td>
+                  <td class="py-md px-md text-secondary-text">10^9/L</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-on-surface">
+                    <div>Adult: 4.0 – 11.0</div>
+                    <div>Child: 5.0 – 14.5</div>
+                  </td>
+                  <td class="py-md px-md font-mono text-mono-sm text-danger">&lt; 2.0 or &gt; 30.0</td>
+                </tr>
+                <tr>
+                  <td class="py-md px-md font-medium text-on-surface">Platelet Count</td>
+                  <td class="py-md px-md text-secondary-text">10^9/L</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-on-surface">All ages: 150 – 450</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-danger">&lt; 50 or &gt; 1,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+
+</body></html>

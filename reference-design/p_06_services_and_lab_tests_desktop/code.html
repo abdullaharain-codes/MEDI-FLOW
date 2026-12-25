@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P-06 Services and lab tests (Desktop) — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Public Navigation (No sign-in) -->
+  <header class="bg-surface border-b border-divider">
+    <div class="max-w-6xl mx-auto px-xl h-16 flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-2xl">
+        <a href="#home" class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center text-on-primary">
+            <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+        </a>
+
+        <nav aria-label="Public navigation" class="flex items-center gap-xs">
+          <a href="#home" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#doctors" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Doctors</span>
+          </a>
+          <a href="#branches" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Branches</span>
+          </a>
+          <a href="#services" aria-current="page" class="px-md py-sm rounded-control bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Services &amp; lab tests</span>
+          </a>
+        </nav>
+      </div>
+
+      <a href="#book" class="inline-flex items-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+        <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Book appointment</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-xl py-xl flex flex-col gap-xl">
+    <div class="flex flex-col gap-xs">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Services and lab tests</h1>
+      <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+        Search diagnostic tests and outpatient services, check branch pricing, and read preparation instructions.
+      </p>
+    </div>
+
+    <!-- Search & Branch Selector -->
+    <section class="bg-surface border border-divider rounded-card p-lg grid grid-cols-12 gap-md items-end">
+      <label class="col-span-8 flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Search test or service</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" oninput="searchTests(this.value)" placeholder="Search CBC, Lipid Profile, Fasting Glucose, Ultrasound..." class="w-full pl-3xl pr-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+      </label>
+
+      <label class="col-span-4 flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Pricing branch</span>
+        <select class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option>LHR01 Gulberg (Lahore)</option>
+          <option>LHR02 Johar Town (Lahore)</option>
+          <option>KHI01 Clifton (Karachi)</option>
+          <option>ISB01 F-7 Markaz (Islamabad)</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- Services Table -->
+    <section data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-divider rounded-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-subtle border-b border-divider">
+              <th scope="col" class="px-lg py-md font-label text-label-sm text-secondary-text uppercase tracking-wider">
+                <span data-design-text-token="label-sm">Service / Lab test</span>
+              </th>
+              <th scope="col" class="px-lg py-md font-label text-label-sm text-secondary-text uppercase tracking-wider">
+                <span data-design-text-token="label-sm">Category</span>
+              </th>
+              <th scope="col" class="px-lg py-md font-label text-label-sm text-secondary-text uppercase tracking-wider">
+                <span data-design-text-token="label-sm">Preparation instructions</span>
+              </th>
+              <th scope="col" class="px-lg py-md font-label text-label-sm text-secondary-text uppercase tracking-wider text-right whitespace-nowrap">
+                <span data-design-text-token="label-sm">LHR01 Price</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-divider">
+            <tr class="service-row hover:bg-page" data-name="complete blood count cbc lab">
+              <td class="px-lg py-md text-body-md font-medium text-on-surface">Complete Blood Count (CBC)</td>
+              <td class="px-lg py-md text-body-sm text-secondary-text">Hematology</td>
+              <td class="px-lg py-md text-body-sm text-on-surface">No fasting required. Stay hydrated before sample collection.</td>
+              <td class="px-lg py-md text-right text-body-md font-medium text-on-surface tabular-nums">PKR 950</td>
+            </tr>
+
+            <tr class="service-row hover:bg-page" data-name="fasting blood glucose fbg sugar lab">
+              <td class="px-lg py-md text-body-md font-medium text-on-surface">Fasting Blood Glucose (FBG)</td>
+              <td class="px-lg py-md text-body-sm text-secondary-text">Biochemistry</td>
+              <td class="px-lg py-md text-body-sm text-on-surface">Fast for 8–10 hours before test. Plain water is permitted.</td>
+              <td class="px-lg py-md text-right text-body-md font-medium text-on-surface tabular-nums">PKR 600</td>
+            </tr>
+
+            <tr class="service-row hover:bg-page" data-name="lipid profile cholesterol lab">
+              <td class="px-lg py-md text-body-md font-medium text-on-surface">Lipid Profile</td>
+              <td class="px-lg py-md text-body-sm text-secondary-text">Biochemistry</td>
+              <td class="px-lg py-md text-body-sm text-on-surface">12-hour overnight fast required. Avoid heavy or oily meals the evening before.</td>
+              <td class="px-lg py-md text-right text-body-md font-medium text-on-surface tabular-nums">PKR 2,400</td>
+            </tr>
+
+            <tr class="service-row hover:bg-page" data-name="hba1c diabetes lab">
+              <td class="px-lg py-md text-body-md font-medium text-on-surface">HbA1c (Glycated Hemoglobin)</td>
+              <td class="px-lg py-md text-body-sm text-secondary-text">Biochemistry</td>
+              <td class="px-lg py-md text-body-sm text-on-surface">No fasting required. Can be taken at any time of day.</td>
+              <td class="px-lg py-md text-right text-body-md font-medium text-on-surface tabular-nums">PKR 1,800</td>
+            </tr>
+
+            <tr class="service-row hover:bg-page" data-name="ultrasound abdomen imaging">
+              <td class="px-lg py-md text-body-md font-medium text-on-surface">Ultrasound Abdomen &amp; Pelvis</td>
+              <td class="px-lg py-md text-body-sm text-secondary-text">Imaging</td>
+              <td class="px-lg py-md text-body-sm text-on-surface">6-hour fast for upper abdomen; drink 4 glasses of water 1 hour prior for full bladder.</td>
+              <td class="px-lg py-md text-right text-body-md font-medium text-on-surface tabular-nums">PKR 3,200</td>
+            </tr>
+
+            <tr class="service-row hover:bg-page" data-name="general opd consultation doctor">
+              <td class="px-lg py-md text-body-md font-medium text-on-surface">General OPD Consultation</td>
+              <td class="px-lg py-md text-body-sm text-secondary-text">Consultation</td>
+              <td class="px-lg py-md text-body-sm text-on-surface">Arrive 10 minutes early with previous prescriptions and recent lab reports.</td>
+              <td class="px-lg py-md text-right text-body-md font-medium text-on-surface tabular-nums">PKR 1,500</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    function searchTests(q) {
+      const term = q.trim().toLowerCase();
+      document.querySelectorAll('.service-row').forEach(row => {
+        row.hidden = term !== '' && !row.dataset.name.includes(term);
+      });
+    }
+  </script>
+
+
+</body></html>

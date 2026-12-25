@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P-04 Booking in steps — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Task Flow Top Bar -->
+  <header class="bg-surface border-b border-divider px-lg h-14 flex items-center justify-between gap-sm">
+    <div class="flex items-center gap-sm">
+      <a href="#back" aria-label="Go back" class="inline-flex items-center justify-center w-10 h-10 -ml-sm rounded-control text-on-surface hover:bg-surface-subtle">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </a>
+      <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Book appointment</h1>
+    </div>
+    <span data-design-text-token="label-sm" id="step-badge" class="font-label text-label-sm text-secondary-text">Step 5 of 5</span>
+  </header>
+
+  <main class="flex-1 p-lg flex flex-col gap-lg">
+    <!-- 10-minute Slot Hold Countdown -->
+    <div role="status" class="flex items-center justify-between gap-sm px-md py-sm rounded-control bg-info-container border border-info text-on-info-container">
+      <div class="flex items-center gap-sm">
+        <i data-lucide="clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="text-body-sm font-medium">Slot held for 10 minutes</span>
+      </div>
+      <span id="hold-timer" data-design-text-token="mono-sm" class="font-mono text-mono-sm font-medium tabular-nums">09:42</span>
+    </div>
+
+    <!-- Step Switcher -->
+    <nav aria-label="Booking steps" class="grid grid-cols-5 gap-xs">
+      <button type="button" onclick="goStep(1)" data-step-btn="1" class="step-btn min-h-[40px] px-xs rounded-control bg-surface border border-divider text-label-sm text-secondary-text">1. Doctor</button>
+      <button type="button" onclick="goStep(2)" data-step-btn="2" class="step-btn min-h-[40px] px-xs rounded-control bg-surface border border-divider text-label-sm text-secondary-text">2. Slot</button>
+      <button type="button" onclick="goStep(3)" data-step-btn="3" class="step-btn min-h-[40px] px-xs rounded-control bg-surface border border-divider text-label-sm text-secondary-text">3. OTP</button>
+      <button type="button" onclick="goStep(4)" data-step-btn="4" class="step-btn min-h-[40px] px-xs rounded-control bg-surface border border-divider text-label-sm text-secondary-text">4. Who</button>
+      <button type="button" onclick="goStep(5)" data-step-btn="5" class="step-btn min-h-[40px] px-xs rounded-control bg-primary-container border border-primary text-on-primary-container font-medium text-label-sm">5. Pay</button>
+    </nav>
+
+    <!-- Step 1: Branch & Doctor -->
+    <section id="step-1" hidden class="step-panel bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Branch and doctor</h2>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Branch</span>
+        <select class="w-full min-h-[44px] px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface">
+          <option selected>LHR01 Gulberg, Lahore</option>
+          <option>LHR02 Johar Town, Lahore</option>
+          <option>KHI01 Clifton, Karachi</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Doctor</span>
+        <select class="w-full min-h-[44px] px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface">
+          <option selected>Dr. Ayesha Siddiqui · General Physician (PKR 1,500)</option>
+          <option>Dr. Hamza Malik · Pediatrician (PKR 1,800)</option>
+        </select>
+      </label>
+      <button type="button" onclick="goStep(2)" class="w-full min-h-[48px] rounded-control bg-primary text-on-primary font-label text-label-lg">Continue to slot</button>
+    </section>
+
+    <!-- Step 2: Open Slot -->
+    <section id="step-2" hidden class="step-panel bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Choose an open slot</h2>
+      <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Wednesday, 23 Dec 2026 · LHR01 Gulberg</span>
+      <div class="grid grid-cols-3 gap-sm">
+        <button type="button" class="min-h-[44px] rounded-control bg-primary-container text-on-primary-container border border-primary font-label text-label-sm tabular-nums">16:30</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums">17:00</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums">17:30</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums">18:00</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums">18:30</button>
+        <button type="button" class="min-h-[44px] rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums">19:00</button>
+      </div>
+      <button type="button" onclick="goStep(3)" class="w-full min-h-[48px] rounded-control bg-primary text-on-primary font-label text-label-lg">Continue to verification</button>
+    </section>
+
+    <!-- Step 3: 6-digit OTP -->
+    <section id="step-3" hidden class="step-panel bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Verify mobile with 6-digit OTP</h2>
+      <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Code sent to 0300 4128890 to hold your slot.</p>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">6-digit OTP</span>
+        <input type="text" inputmode="numeric" maxlength="6" value="482910" class="w-full min-h-[48px] px-md py-sm rounded-control bg-surface border border-input-border font-mono text-mono-md tracking-widest tabular-nums text-on-surface">
+      </label>
+      <button type="button" onclick="goStep(4)" class="w-full min-h-[48px] rounded-control bg-primary text-on-primary font-label text-label-lg">Verify and continue</button>
+    </section>
+
+    <!-- Step 4: Myself or Dependant -->
+    <section id="step-4" hidden class="step-panel bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">4. Who is this visit for?</h2>
+      <div class="flex flex-col gap-sm">
+        <label class="min-h-[52px] p-md rounded-control border border-primary bg-primary-container flex items-center gap-md cursor-pointer">
+          <input type="radio" name="patient-type" checked class="text-primary focus:ring-primary">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Myself</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Tariq Mahmood · 0300 4128890</span>
+          </div>
+        </label>
+        <label class="min-h-[52px] p-md rounded-control border border-divider bg-surface flex items-center gap-md cursor-pointer">
+          <input type="radio" name="patient-type" class="text-primary focus:ring-primary">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Dependant</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Amina Tariq (Daughter, 6 yrs)</span>
+          </div>
+        </label>
+      </div>
+      <button type="button" onclick="goStep(5)" class="w-full min-h-[48px] rounded-control bg-primary text-on-primary font-label text-label-lg">Continue to payment</button>
+    </section>
+
+    <!-- Step 5: Payment, Fee & Rules -->
+    <section id="step-5" class="step-panel flex flex-col gap-lg">
+      <!-- Summary Card -->
+      <div class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Appointment summary</span>
+          <span class="inline-flex items-center gap-xs text-success font-label text-label-sm">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">OTP verified</span>
+          </span>
+        </div>
+        <div class="flex flex-col gap-xs pt-xs">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dr. Ayesha Siddiqui · LHR01 Gulberg</span>
+          <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">23 Dec 2026, 16:30 PKT · For: Myself (Tariq Mahmood)</span>
+        </div>
+        <div class="pt-sm mt-xs border-t border-divider flex items-center justify-between">
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface">Consultation fee</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">PKR 1,500</span>
+        </div>
+      </div>
+
+      <!-- Cancellation Rules -->
+      <div class="bg-warning-container border border-warning rounded-control p-md flex items-start gap-sm text-on-warning-container">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p data-design-text-token="body-sm" class="text-body-sm text-pretty">
+          <span class="font-medium">Cancellation rule:</span> Free cancellation 4 hours or more before your appointment. Later cancellations keep 50% (PKR 750).
+        </p>
+      </div>
+
+      <!-- Payment Choice -->
+      <div class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">5. Payment method</h2>
+
+        <label class="min-h-[56px] p-md rounded-control border border-primary bg-primary-container flex items-center gap-md cursor-pointer">
+          <input type="radio" name="pay-method" checked onchange="toggleTransfer(false)" class="text-primary focus:ring-primary">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pay at branch</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Pay PKR 1,500 in cash or card at LHR01 Gulberg reception.</span>
+          </div>
+        </label>
+
+        <label class="min-h-[56px] p-md rounded-control border border-divider bg-surface flex items-center gap-md cursor-pointer">
+          <input type="radio" name="pay-method" onchange="toggleTransfer(true)" class="text-primary focus:ring-primary">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Upload transfer proof</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Bank transfer / Raast screenshot for cashier verification.</span>
+          </div>
+        </label>
+
+        <div id="transfer-upload" hidden class="p-md rounded-control bg-page border border-divider flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Bank / Raast IBAN: PK36MEZN0002810104921847</span>
+          <label class="min-h-[44px] px-md py-sm rounded-control bg-surface border border-input-border inline-flex items-center justify-center gap-sm cursor-pointer font-label text-label-sm text-on-surface">
+            <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Choose receipt image</span>
+            <input type="file" class="sr-only" accept="image/*,.pdf">
+          </label>
+        </div>
+
+        <button type="button" onclick="showConfirmation()" class="w-full min-h-[48px] inline-flex items-center justify-center gap-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+          <span data-design-text-token="label-lg">Confirm booking</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Confirmation with Booking Reference -->
+    <section id="step-confirm" hidden class="bg-surface border border-success rounded-card p-lg flex flex-col gap-md">
+      <div class="flex items-center gap-sm text-success">
+        <i data-lucide="check-circle-2" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Booking confirmed</h2>
+      </div>
+
+      <div class="p-md rounded-control bg-page border border-divider flex items-center justify-between">
+        <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Booking reference</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md font-medium text-on-surface">MF-2026-8492</span>
+      </div>
+
+      <dl class="flex flex-col gap-xs text-body-sm">
+        <div class="flex justify-between">
+          <dt class="text-secondary-text">Doctor</dt>
+          <dd class="font-medium text-on-surface">Dr. Ayesha Siddiqui</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-secondary-text">Branch</dt>
+          <dd class="font-medium text-on-surface">LHR01 Gulberg</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-secondary-text">Date &amp; time</dt>
+          <dd class="font-medium text-on-surface tabular-nums">23 Dec 2026, 16:30</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-secondary-text">Fee status</dt>
+          <dd class="font-medium text-on-surface tabular-nums">PKR 1,500 · Pay at branch</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    let holdSecs = 582;
+    setInterval(() => {
+      if (holdSecs > 0) holdSecs--;
+      const m = String(Math.floor(holdSecs / 60)).padStart(2, '0');
+      const s = String(holdSecs % 60).padStart(2, '0');
+      document.getElementById('hold-timer').textContent = m + ':' + s;
+    }, 1000);
+
+    function goStep(n) {
+      document.getElementById('step-confirm').hidden = true;
+      document.querySelectorAll('.step-panel').forEach(p => p.hidden = true);
+      document.getElementById('step-' + n).hidden = false;
+      document.getElementById('step-badge').textContent = 'Step ' + n + ' of 5';
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        const active = Number(btn.dataset.stepBtn) === n;
+        btn.className = active
+          ? 'step-btn min-h-[40px] px-xs rounded-control bg-primary-container border border-primary text-on-primary-container font-medium text-label-sm'
+          : 'step-btn min-h-[40px] px-xs rounded-control bg-surface border border-divider text-label-sm text-secondary-text';
+      });
+    }
+    function toggleTransfer(show) {
+      document.getElementById('transfer-upload').hidden = !show;
+    }
+    function showConfirmation() {
+      document.querySelectorAll('.step-panel').forEach(p => p.hidden = true);
+      document.getElementById('step-confirm').hidden = false;
+      document.getElementById('step-badge').textContent = 'Confirmed';
+    }
+  </script>
+
+
+</body></html>

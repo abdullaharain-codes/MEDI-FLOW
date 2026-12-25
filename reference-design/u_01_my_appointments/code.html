@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-01 My appointments — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Top Bar -->
+  <header class="bg-surface border-b border-divider px-lg h-14 flex items-center justify-between">
+    <a href="#appointments" class="flex items-center gap-sm">
+      <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center text-on-primary">
+        <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+      </div>
+      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+    </a>
+    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Tariq Mahmood</span>
+  </header>
+
+  <main class="flex-1 p-lg pb-24 flex flex-col gap-xl">
+    <div class="flex items-center justify-between gap-sm">
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">My appointments</h1>
+      <a href="#book" class="min-h-[40px] px-md py-xs rounded-control bg-primary text-on-primary font-label text-label-sm inline-flex items-center gap-xs whitespace-nowrap">
+        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-sm">New booking</span>
+      </a>
+    </div>
+
+    <!-- Upcoming Section -->
+    <section class="flex flex-col gap-md">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-secondary-text uppercase tracking-wider">Upcoming (2)</h2>
+
+      <!-- Upcoming 1 (<4 hrs away - 50% kept) -->
+      <article class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-sm">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">REF MF-2026-8492</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dr. Ayesha Siddiqui</h3>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">LHR01 Gulberg · General OPD</span>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Confirmed</span>
+          </span>
+        </div>
+
+        <div class="p-sm rounded-control bg-page border border-divider flex items-center justify-between text-body-sm">
+          <span class="text-on-surface font-medium tabular-nums">23 Dec 2026, 18:30 PKT</span>
+          <span class="text-on-surface font-medium tabular-nums">PKR 1,500</span>
+        </div>
+
+        <!-- Money effect notice -->
+        <div class="flex items-start gap-xs text-body-sm text-warning">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Under 4 hrs before visit: cancelling keeps 50% (PKR 750); PKR 750 refunded.</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" class="min-h-[44px] rounded-control bg-surface border border-input-border font-label text-label-sm text-on-surface hover:bg-surface-subtle">
+            <span data-design-text-token="label-sm">Reschedule</span>
+          </button>
+          <button type="button" onclick="openCancel(&#39;MF-2026-8492&#39;, &#39;50% kept (PKR 750). PKR 750 will be refunded.&#39;)" class="min-h-[44px] rounded-control bg-surface border border-danger font-label text-label-sm text-danger hover:bg-danger-container">
+            <span data-design-text-token="label-sm">Cancel</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Upcoming 2 (>4 hrs away - Free cancel) -->
+      <article class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-sm">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">REF MF-2026-8510</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dr. Hamza Malik</h3>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">LHR02 Johar Town · For: Amina Tariq</span>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">
+            <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Pay at branch</span>
+          </span>
+        </div>
+
+        <div class="p-sm rounded-control bg-page border border-divider flex items-center justify-between text-body-sm">
+          <span class="text-on-surface font-medium tabular-nums">24 Dec 2026, 11:00 PKT</span>
+          <span class="text-on-surface font-medium tabular-nums">PKR 1,800</span>
+        </div>
+
+        <div class="flex items-start gap-xs text-body-sm text-success">
+          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">4+ hrs before visit: free cancellation (PKR 0 fee).</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" class="min-h-[44px] rounded-control bg-surface border border-input-border font-label text-label-sm text-on-surface hover:bg-surface-subtle">
+            <span data-design-text-token="label-sm">Reschedule</span>
+          </button>
+          <button type="button" onclick="openCancel(&#39;MF-2026-8510&#39;, &#39;Free cancellation. PKR 0 fee charged.&#39;)" class="min-h-[44px] rounded-control bg-surface border border-danger font-label text-label-sm text-danger hover:bg-danger-container">
+            <span data-design-text-token="label-sm">Cancel</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Cancel Confirmation (Money Effect) -->
+    <section id="cancel-box" hidden role="alertdialog" class="bg-surface border border-danger rounded-card p-lg flex flex-col gap-md">
+      <div class="flex items-center gap-sm text-danger">
+        <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Cancel <span id="cancel-ref"></span>?</h2>
+      </div>
+      <p id="cancel-effect" data-design-text-token="body-sm" class="text-body-sm text-on-surface"></p>
+      <div class="grid grid-cols-2 gap-sm">
+        <button type="button" onclick="document.getElementById(&#39;cancel-box&#39;).hidden = true" class="min-h-[44px] rounded-control bg-surface border border-input-border font-label text-label-sm text-on-surface">Keep visit</button>
+        <button type="button" onclick="document.getElementById(&#39;cancel-box&#39;).hidden = true" class="min-h-[44px] rounded-control bg-danger text-on-danger font-label text-label-sm">Confirm cancel</button>
+      </div>
+    </section>
+
+    <!-- Past Section -->
+    <section class="flex flex-col gap-md">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-secondary-text uppercase tracking-wider">Past (1)</h2>
+
+      <article class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm">
+        <div class="flex items-start justify-between gap-sm">
+          <div>
+            <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dr. Ayesha Siddiqui</h3>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">12 Dec 2026 · LHR01 Gulberg</span>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-surface-subtle text-on-surface-subtle font-label text-label-sm">
+            <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Completed</span>
+          </span>
+        </div>
+        <div class="pt-xs border-t border-divider flex items-center justify-between text-body-sm">
+          <span class="text-secondary-text tabular-nums">Paid: PKR 1,500</span>
+          <a href="#book-again" class="font-label text-label-sm text-primary hover:underline">Book again</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Signed-in Patient Bottom Tabs -->
+  <nav aria-label="Patient navigation" class="fixed bottom-0 left-0 right-0 bg-surface border-t border-divider h-16 px-sm grid grid-cols-3 z-20">
+    <a href="#appointments" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary font-medium">
+      <i data-lucide="calendar" class="w-5 h-5" aria-hidden="true"></i>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Appointments</span>
+    </a>
+    <a href="#payments" class="flex flex-col items-center justify-center gap-xs text-secondary-text hover:text-on-surface">
+      <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Payments</span>
+    </a>
+    <a href="#family" class="flex flex-col items-center justify-center gap-xs text-secondary-text hover:text-on-surface">
+      <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Family</span>
+    </a>
+  </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    function openCancel(ref, msg) {
+      document.getElementById('cancel-ref').textContent = ref;
+      document.getElementById('cancel-effect').textContent = msg;
+      document.getElementById('cancel-box').hidden = false;
+    }
+  </script>
+
+
+</body></html>

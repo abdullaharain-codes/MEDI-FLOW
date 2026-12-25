@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-02 Payments and proofs — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Top Bar -->
+  <header class="bg-surface border-b border-divider px-lg h-14 flex items-center justify-between">
+    <a href="#appointments" class="flex items-center gap-sm">
+      <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center text-on-primary">
+        <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+      </div>
+      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+    </a>
+    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Tariq Mahmood</span>
+  </header>
+
+  <main class="flex-1 p-lg pb-24 flex flex-col gap-xl">
+    <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Payments and proofs</h1>
+
+    <!-- Invoices with Balance -->
+    <section class="flex flex-col gap-md">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-secondary-text uppercase tracking-wider">Invoices</h2>
+
+      <article class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm">
+        <div class="flex items-start justify-between gap-sm">
+          <div class="min-w-0">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">INV-2026-4102</span>
+            <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">General OPD · Dr. Ayesha Siddiqui</h3>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">23 Dec 2026 · LHR01 Gulberg</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-danger tabular-nums shrink-0 whitespace-nowrap">PKR 1,500</span>
+        </div>
+        <div class="pt-xs border-t border-divider flex items-center justify-between text-body-sm">
+          <span class="text-secondary-text">Balance due</span>
+          <a href="#upload-proof" class="font-label text-label-sm text-primary hover:underline">Upload transfer proof</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Upload Proof Form -->
+    <section id="upload-proof" class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+      <div>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Upload payment proof</h2>
+        <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">For INV-2026-4102 · Balance PKR 1,500</p>
+      </div>
+
+      <form class="flex flex-col gap-md" onsubmit="event.preventDefault();">
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Amount (PKR)</span>
+            <input type="text" inputmode="numeric" value="1,500" class="min-h-[44px] px-md py-xs rounded-control bg-surface border border-input-border text-body-md text-on-surface tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Method</span>
+            <select class="min-h-[44px] px-sm py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface">
+              <option>Raast</option>
+              <option>Bank Transfer</option>
+              <option>JazzCash</option>
+              <option>Easypaisa</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Reference number</span>
+          <input type="text" placeholder="e.g. RST-9942108" class="min-h-[44px] px-md py-xs rounded-control bg-surface border border-input-border font-mono text-mono-sm text-on-surface">
+        </label>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Payer name</span>
+            <input type="text" value="Tariq Mahmood" class="min-h-[44px] px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Transfer date</span>
+            <input type="text" value="23 Dec 2026" class="min-h-[44px] px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface tabular-nums">
+          </label>
+        </div>
+
+        <label class="min-h-[48px] px-md py-sm rounded-control bg-page border border-dashed border-input-border flex items-center justify-between gap-sm cursor-pointer">
+          <div class="flex items-center gap-sm">
+            <i data-lucide="upload" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Attach receipt (PDF, JPG, PNG · max 5 MB)</span>
+          </div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" class="sr-only">
+        </label>
+
+        <button type="submit" class="w-full min-h-[48px] rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+          <span data-design-text-token="label-lg">Submit proof</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Proof Statuses -->
+    <section class="flex flex-col gap-md">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-secondary-text uppercase tracking-wider">Submitted proofs</h2>
+
+      <div class="bg-surface border border-divider rounded-card divide-y divide-divider">
+        <div class="p-md flex items-center justify-between gap-sm">
+          <div>
+            <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface tabular-nums">PKR 1,500 · Raast</span>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">RST-9942108 · 23 Dec 2026</p>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-info-container text-on-info-container font-label text-label-sm shrink-0">
+            <i data-lucide="send" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Submitted</span>
+          </span>
+        </div>
+
+        <div class="p-md flex items-center justify-between gap-sm">
+          <div>
+            <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface tabular-nums">PKR 2,400 · Bank Transfer</span>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">MEZ-441092 · 22 Dec 2026</p>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-info-container text-on-info-container font-label text-label-sm shrink-0">
+            <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Under Review</span>
+          </span>
+        </div>
+
+        <div class="p-md flex items-center justify-between gap-sm">
+          <div>
+            <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface tabular-nums">PKR 1,500 · JazzCash</span>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">JC-771204 · 12 Dec 2026</p>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Accepted</span>
+          </span>
+        </div>
+
+        <div class="p-md flex items-center justify-between gap-sm">
+          <div>
+            <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface tabular-nums">PKR 950 · Easypaisa</span>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">EP-310944 · 09 Dec 2026</p>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Resubmission Requested</span>
+          </span>
+        </div>
+
+        <div class="p-md flex items-center justify-between gap-sm">
+          <div>
+            <span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface tabular-nums">PKR 600 · Bank Transfer</span>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">HBL-110293 · 02 Dec 2026</p>
+          </div>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-danger-container text-on-danger-container font-label text-label-sm shrink-0">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Rejected</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Receipts -->
+    <section class="flex flex-col gap-md">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-secondary-text uppercase tracking-wider">Receipts</h2>
+      <article class="bg-surface border border-divider rounded-card p-lg flex items-center justify-between gap-sm">
+        <div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">RCP-2026-1194</span>
+          <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">12 Dec 2026 · PKR 1,500</p>
+        </div>
+        <button type="button" class="min-h-[40px] px-md py-xs rounded-control bg-surface border border-input-border font-label text-label-sm text-primary inline-flex items-center gap-xs">
+          <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Receipt</span>
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <!-- Signed-in Patient Bottom Tabs -->
+  <nav aria-label="Patient navigation" class="fixed bottom-0 left-0 right-0 bg-surface border-t border-divider h-16 px-sm grid grid-cols-3 z-20">
+    <a href="#appointments" class="flex flex-col items-center justify-center gap-xs text-secondary-text hover:text-on-surface">
+      <i data-lucide="calendar" class="w-5 h-5" aria-hidden="true"></i>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Appointments</span>
+    </a>
+    <a href="#payments" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary font-medium">
+      <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Payments</span>
+    </a>
+    <a href="#family" class="flex flex-col items-center justify-center gap-xs text-secondary-text hover:text-on-surface">
+      <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Family</span>
+    </a>
+  </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P-06 Services and lab tests (Phone) — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Top Public Navigation (Phone, No sign-in) -->
+  <header class="bg-surface border-b border-divider">
+    <div class="px-lg h-14 flex items-center justify-between gap-sm">
+      <a href="#home" class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </a>
+
+      <div class="flex items-center gap-sm">
+        <a href="#book" class="inline-flex items-center justify-center min-h-[40px] px-md py-xs rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">
+          <span data-design-text-token="label-sm">Book</span>
+        </a>
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav&#39;).hidden = !document.getElementById(&#39;mobile-nav&#39;).hidden" aria-label="Toggle navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-control bg-surface border border-divider text-on-surface">
+          <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" hidden aria-label="Public navigation" class="px-lg py-sm border-t border-divider bg-surface flex flex-col gap-xs">
+      <a href="#home" class="min-h-[44px] px-md flex items-center rounded-control text-on-surface font-label text-label-lg hover:bg-surface-subtle">Home</a>
+      <a href="#doctors" class="min-h-[44px] px-md flex items-center rounded-control text-on-surface font-label text-label-lg hover:bg-surface-subtle">Doctors</a>
+      <a href="#branches" class="min-h-[44px] px-md flex items-center rounded-control text-on-surface font-label text-label-lg hover:bg-surface-subtle">Branches</a>
+      <a href="#services" aria-current="page" class="min-h-[44px] px-md flex items-center rounded-control bg-primary-container text-on-primary-container font-label text-label-lg">Services &amp; lab tests</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 p-lg flex flex-col gap-lg">
+    <div class="flex flex-col gap-xs">
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Services and lab tests</h1>
+      <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Branch pricing and test preparation instructions.</p>
+    </div>
+
+    <div class="flex flex-col gap-sm">
+      <div class="relative flex items-center">
+        <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </span>
+        <input type="search" oninput="searchMobileTests(this.value)" placeholder="Search CBC, Glucose, Ultrasound..." class="w-full min-h-[44px] pl-3xl pr-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+      </div>
+
+      <select aria-label="Pricing branch" class="w-full min-h-[44px] px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface">
+        <option>Branch: LHR01 Gulberg</option>
+        <option>Branch: LHR02 Johar Town</option>
+        <option>Branch: KHI01 Clifton</option>
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-md">
+      <article class="m-service bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm" data-name="complete blood count cbc">
+        <div class="flex items-start justify-between gap-sm">
+          <div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Complete Blood Count (CBC)</h2>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Hematology</span>
+          </div>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums whitespace-nowrap">PKR 950</span>
+        </div>
+        <p data-design-text-token="body-sm" class="text-body-sm text-on-surface pt-xs border-t border-divider">
+          <span class="font-medium">Preparation:</span> No fasting required. Stay hydrated before sample collection.
+        </p>
+      </article>
+
+      <article class="m-service bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm" data-name="fasting blood glucose fbg">
+        <div class="flex items-start justify-between gap-sm">
+          <div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Fasting Blood Glucose (FBG)</h2>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Biochemistry</span>
+          </div>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums whitespace-nowrap">PKR 600</span>
+        </div>
+        <p data-design-text-token="body-sm" class="text-body-sm text-on-surface pt-xs border-t border-divider">
+          <span class="font-medium">Preparation:</span> Fast for 8–10 hours before test. Plain water is permitted.
+        </p>
+      </article>
+
+      <article class="m-service bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm" data-name="lipid profile cholesterol">
+        <div class="flex items-start justify-between gap-sm">
+          <div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Lipid Profile</h2>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Biochemistry</span>
+          </div>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums whitespace-nowrap">PKR 2,400</span>
+        </div>
+        <p data-design-text-token="body-sm" class="text-body-sm text-on-surface pt-xs border-t border-divider">
+          <span class="font-medium">Preparation:</span> 12-hour overnight fast required. Avoid oily meals the evening before.
+        </p>
+      </article>
+
+      <article class="m-service bg-surface border border-divider rounded-card p-lg flex flex-col gap-sm" data-name="ultrasound abdomen pelvis">
+        <div class="flex items-start justify-between gap-sm">
+          <div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Ultrasound Abdomen &amp; Pelvis</h2>
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Imaging</span>
+          </div>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums whitespace-nowrap">PKR 3,200</span>
+        </div>
+        <p data-design-text-token="body-sm" class="text-body-sm text-on-surface pt-xs border-t border-divider">
+          <span class="font-medium">Preparation:</span> 6-hour fast; drink 4 glasses of water 1 hour prior for full bladder.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    function searchMobileTests(q) {
+      const term = q.trim().toLowerCase();
+      document.querySelectorAll('.m-service').forEach(el => {
+        el.hidden = term !== '' && !el.dataset.name.includes(term);
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DR-03 Encounter — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#appointments" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Appointments</span>
+          </a>
+          <a href="#billing" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Billing</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Administration</span>
+          <a href="#staff" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Staff and roles</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Organization and branches</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg shrink-0">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search patients</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search patient by name, MR#, or phone..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">LHR01 Gulberg</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">AS</div>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface font-medium">Dr. Ayesha Siddiqui</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 p-xl flex flex-col gap-lg">
+      <!-- Patient Banner with Allergies & Vitals -->
+      <section class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-lg flex-wrap">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm flex-wrap">
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Sadia Rehman</h1>
+              <span class="font-mono text-mono-sm text-on-surface bg-surface-subtle border border-divider px-sm py-0.5 rounded-control">MR-2026-01105</span>
+              <span class="text-body-sm text-secondary-text">34 yrs · Female · Token G-105</span>
+            </div>
+            <div class="flex items-center gap-sm flex-wrap">
+              <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-control bg-danger-container text-danger text-label-sm font-medium">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                Allergies: Penicillin (skin rash), Sulfa drugs (anaphylaxis)
+              </span>
+              <span class="text-body-sm text-secondary-text">Visit: 23 Dec 2026 · General OPD</span>
+            </div>
+          </div>
+
+          <!-- Encounter Controls: Autosave, Restricted switch, Sign note -->
+          <div class="flex items-center gap-md flex-wrap">
+            <div class="inline-flex items-center gap-xs text-body-sm text-success">
+              <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Autosaved 10:14 AM</span>
+            </div>
+
+            <div class="flex items-center gap-sm px-md py-xs rounded-control bg-page border border-divider">
+              <span id="restricted-label" class="text-label-sm font-medium text-on-surface">Restricted</span>
+              <button type="button" role="switch" aria-checked="false" aria-labelledby="restricted-label" id="restricted-switch" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border border-input-border bg-surface-subtle transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1">
+                <span class="pointer-events-none inline-block h-4 w-4 translate-x-0.5 translate-y-0.5 rounded-full bg-secondary-text transition-transform"></span>
+              </button>
+            </div>
+
+            <button type="button" id="open-sign-dialog" class="inline-flex items-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary text-body-sm font-medium hover:opacity-95">
+              <i data-lucide="file-check-2" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Sign note</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vitals Strip -->
+        <div class="pt-md border-t border-divider grid grid-cols-2 md:grid-cols-5 gap-md">
+          <div class="flex flex-col">
+            <span class="text-label-sm text-secondary-text">Blood pressure</span>
+            <span class="font-mono text-body-md text-warning font-medium">152/96 mmHg</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-label-sm text-secondary-text">Temperature</span>
+            <span class="font-mono text-body-md text-warning font-medium">101.4 °F</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-label-sm text-secondary-text">Pulse</span>
+            <span class="font-mono text-body-md text-on-surface font-medium">98 bpm</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-label-sm text-secondary-text">Oxygen saturation</span>
+            <span class="font-mono text-body-md text-on-surface font-medium">97% SpO₂</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-label-sm text-secondary-text">Weight / BMI</span>
+            <span class="font-mono text-body-md text-on-surface font-medium">68.5 kg · 26.1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Grid: Clinical Note (Left) + Orders & Sign Confirmation (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Clinical Note Form -->
+        <form class="lg:col-span-8 bg-surface border border-divider rounded-card p-lg flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-md border-b border-divider pb-md">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Clinical encounter note</h2>
+              <p class="text-body-sm text-secondary-text">Record consultation findings, diagnosis, and follow-up plan.</p>
+            </div>
+            <span class="px-sm py-0.5 rounded-control bg-info-container text-info text-label-sm font-medium">In progress</span>
+          </div>
+
+          <!-- Complaint -->
+          <div class="flex flex-col gap-xs">
+            <label for="complaint" class="text-label-md font-medium text-on-surface">Chief complaint</label>
+            <input id="complaint" type="text" value="Fever, productive cough, and frontal headache for 2 days" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+
+          <!-- History & Examination -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="history" class="text-label-md font-medium text-on-surface">History of present illness</label>
+              <textarea id="history" rows="4" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">Low-grade fever started 48 hours ago, progressed to 101.4 °F last night. Productive cough with whitish sputum, mild sore throat, and body aches. No shortness of breath or chest pain. Taking Paracetamol 500 mg at home.</textarea>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="examination" class="text-label-md font-medium text-on-surface">Physical examination</label>
+              <textarea id="examination" rows="4" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">Alert and oriented. Mild pharyngeal erythema without exudate. Chest: bilateral vesicular breath sounds with occasional scattered rhonchi, no crepitations. CVS: S1+S2 normal, no murmur.</textarea>
+            </div>
+          </div>
+
+          <!-- Diagnosis (ICD-11 or free text) -->
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-md">
+              <label for="diagnosis-search" class="text-label-md font-medium text-on-surface">Diagnosis (ICD-11 or free text)</label>
+              <span class="text-body-sm text-secondary-text">Search ICD-11 code or enter clinical text</span>
+            </div>
+            <div class="relative">
+              <span aria-hidden="true" class="absolute left-md top-2.5 text-secondary-text pointer-events-none">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </span>
+              <input id="diagnosis-search" type="text" placeholder="Search ICD-11 (e.g. CA22 Acute bronchitis) or type diagnosis..." class="w-full pl-3xl pr-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="flex items-center gap-sm flex-wrap">
+              <div class="inline-flex items-center gap-sm px-md py-xs rounded-control bg-primary-container text-on-primary-container text-body-sm font-medium">
+                <span class="font-mono text-mono-sm">CA22.Z</span>
+                <span>Acute bronchitis, unspecified</span>
+                <button type="button" aria-label="Remove diagnosis" class="text-on-primary-container hover:opacity-75">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="inline-flex items-center gap-sm px-md py-xs rounded-control bg-page border border-divider text-on-surface text-body-sm">
+                <span class="font-mono text-mono-sm text-secondary-text">Free text</span>
+                <span>Elevated blood pressure reading — recheck at follow-up</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assessment & Plan -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="assessment" class="text-label-md font-medium text-on-surface">Assessment</label>
+              <textarea id="assessment" rows="3" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">Acute viral/bacterial bronchitis. Transient BP elevation likely secondary to fever and discomfort; monitor BP.</textarea>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="plan" class="text-label-md font-medium text-on-surface">Plan</label>
+              <textarea id="plan" rows="3" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">Hydration, steam inhalation, symptomatic antipyretic, non-penicillin antibiotic course if symptoms persist. Order CBC and CRP. Recheck BP when afebrile.</textarea>
+            </div>
+          </div>
+
+          <!-- Follow-up Date -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md items-end pt-sm border-t border-divider">
+            <div class="flex flex-col gap-xs">
+              <label for="followup-date" class="text-label-md font-medium text-on-surface">Follow-up date</label>
+              <input id="followup-date" type="date" value="2026-12-28" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="text-body-sm text-secondary-text">
+              Patient will receive an SMS reminder 24 hours before the follow-up visit.
+            </div>
+          </div>
+        </form>
+
+        <!-- Right Rail: Orders Summary & Sign Confirmation -->
+        <div class="lg:col-span-4 flex flex-col gap-lg">
+          <!-- Prescription & Lab Orders Panel Trigger -->
+          <section class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Orders</h2>
+              <span class="font-mono text-mono-sm text-secondary-text">2 items</span>
+            </div>
+
+            <div class="divide-y divide-divider text-body-sm">
+              <div class="py-sm flex items-start justify-between gap-sm">
+                <div>
+                  <div class="font-medium text-on-surface">Azithromycin 500 mg</div>
+                  <div class="text-secondary-text">Oral · Once daily · 3 days</div>
+                </div>
+                <span class="px-sm py-0.5 rounded-control bg-surface-subtle text-secondary-text text-label-sm">Rx</span>
+              </div>
+              <div class="py-sm flex items-start justify-between gap-sm">
+                <div>
+                  <div class="font-medium text-on-surface">Complete Blood Count (CBC)</div>
+                  <div class="text-secondary-text">Lab order · LHR01 Gulberg</div>
+                </div>
+                <span class="px-sm py-0.5 rounded-control bg-surface-subtle text-secondary-text text-label-sm">Lab</span>
+              </div>
+            </div>
+
+            <a href="../dr04-prescription-and-lab-orders/PrescriptionAndLabOrders.html" class="w-full inline-flex items-center justify-center gap-sm px-md py-sm rounded-control border border-primary text-primary text-body-sm font-medium hover:bg-primary-container">
+              <i data-lucide="pill" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Open prescription &amp; lab orders</span>
+            </a>
+          </section>
+
+          <!-- Sign Note Confirmation Card -->
+          <section id="sign-confirmation" class="bg-surface border border-primary rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-start gap-sm">
+              <i data-lucide="lock" class="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-sm text-on-surface">Confirm signing note</h3>
+                <p class="text-body-sm text-secondary-text text-balance">Signing locks this encounter note and sends active prescriptions and lab orders to billing. Addenda can still be appended later.</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-sm pt-xs">
+              <button type="button" id="cancel-sign" class="px-md py-xs rounded-control border border-divider bg-surface text-body-sm font-medium text-on-surface hover:bg-surface-subtle">
+                Cancel
+              </button>
+              <button type="button" id="confirm-sign" class="px-md py-xs rounded-control bg-primary text-on-primary text-body-sm font-medium hover:opacity-95">
+                Confirm &amp; sign
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const restrictedSwitch = document.getElementById('restricted-switch');
+    restrictedSwitch?.addEventListener('click', () => {
+      const checked = restrictedSwitch.getAttribute('aria-checked') === 'true';
+      restrictedSwitch.setAttribute('aria-checked', String(!checked));
+      restrictedSwitch.classList.toggle('bg-primary', !checked);
+      restrictedSwitch.classList.toggle('bg-surface-subtle', checked);
+      const knob = restrictedSwitch.querySelector('span');
+      if (knob) {
+        knob.classList.toggle('translate-x-4', !checked);
+        knob.classList.toggle('translate-x-0.5', checked);
+        knob.classList.toggle('bg-on-primary', !checked);
+        knob.classList.toggle('bg-secondary-text', checked);
+      }
+    });
+
+    const signBox = document.getElementById('sign-confirmation');
+    const openSignBtn = document.getElementById('open-sign-dialog');
+    const cancelSignBtn = document.getElementById('cancel-sign');
+    openSignBtn?.addEventListener('click', () => {
+      if (signBox) signBox.hidden = false;
+    });
+    cancelSignBtn?.addEventListener('click', () => {
+      if (signBox) signBox.hidden = true;
+    });
+  </script>
+
+
+</body></html>

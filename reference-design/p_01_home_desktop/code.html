@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P-01 Home (Desktop) — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Public Navigation (No sign-in) -->
+  <header class="bg-surface border-b border-divider">
+    <div class="max-w-6xl mx-auto px-xl h-16 flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-2xl">
+        <a href="#home" class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center text-on-primary">
+            <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+        </a>
+
+        <nav aria-label="Public navigation" class="flex items-center gap-xs">
+          <a href="#home" aria-current="page" class="px-md py-sm rounded-control bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#doctors" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Doctors</span>
+          </a>
+          <a href="#branches" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Branches</span>
+          </a>
+          <a href="#services" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Services &amp; lab tests</span>
+          </a>
+        </nav>
+      </div>
+
+      <a href="#book" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+        <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Book appointment</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-xl py-2xl flex flex-col gap-2xl">
+    <!-- Search & City Selection -->
+    <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-divider rounded-card p-xl flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          Find a doctor, lab test, or clinic branch
+        </h1>
+        <p data-design-text-token="body-md" class="text-body-md text-secondary-text">
+          Outpatient consultations, diagnostics, and pharmacy across Lahore, Karachi, Islamabad, and Rawalpindi.
+        </p>
+      </div>
+
+      <form class="grid grid-cols-12 gap-md items-end" onsubmit="event.preventDefault();">
+        <label class="col-span-6 flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Search doctor or service</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input type="search" placeholder="e.g. Pediatrician, Dr. Ayesha, CBC, Ultrasound..." class="w-full pl-3xl pr-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+        </label>
+
+        <label class="col-span-3 flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Choose city</span>
+          <select id="city-select" onchange="filterBranches(this.value)" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="all">All cities</option>
+            <option value="Lahore">Lahore</option>
+            <option value="Karachi">Karachi</option>
+            <option value="Islamabad">Islamabad</option>
+            <option value="Rawalpindi">Rawalpindi</option>
+          </select>
+        </label>
+
+        <div class="col-span-3">
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+            <span data-design-text-token="label-lg">Search clinics</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- City Quick Filter Pills -->
+      <div class="flex flex-wrap items-center gap-sm pt-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text mr-xs">City:</span>
+        <button type="button" onclick="setCity(&#39;all&#39;)" class="city-pill px-md py-xs rounded-control bg-primary-container text-on-primary-container font-label text-label-sm border border-primary">All cities</button>
+        <button type="button" onclick="setCity(&#39;Lahore&#39;)" class="city-pill px-md py-xs rounded-control bg-surface text-on-surface font-label text-label-sm border border-divider hover:bg-surface-subtle">Lahore (2)</button>
+        <button type="button" onclick="setCity(&#39;Karachi&#39;)" class="city-pill px-md py-xs rounded-control bg-surface text-on-surface font-label text-label-sm border border-divider hover:bg-surface-subtle">Karachi (1)</button>
+        <button type="button" onclick="setCity(&#39;Islamabad&#39;)" class="city-pill px-md py-xs rounded-control bg-surface text-on-surface font-label text-label-sm border border-divider hover:bg-surface-subtle">Islamabad (1)</button>
+      </div>
+    </section>
+
+    <!-- Branch List -->
+    <section class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Clinic branches</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Same-day outpatient appointments available for 23 Dec 2026.</p>
+        </div>
+        <a href="#branches" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">View all branches</a>
+      </div>
+
+      <div id="branch-grid" class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <!-- Branch 1 -->
+        <article data-city="Lahore" class="branch-card bg-surface border border-divider rounded-card p-xl flex flex-col gap-md justify-between">
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-sm bg-surface-subtle text-on-surface">LHR01</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Gulberg</h3>
+              </div>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Open today</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Plot 42-B, Main Boulevard, Gulberg III, Lahore</p>
+            <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text pt-xs">
+              <span class="inline-flex items-center gap-xs">
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">08:00 – 21:00</span>
+              </span>
+              <span class="inline-flex items-center gap-xs tabular-nums">
+                <i data-lucide="phone" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">+92 42 3576 1901</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-divider flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">OPD · Pediatrics · Lab · Pharmacy</span>
+            <a href="#book-lhr01" class="inline-flex items-center gap-xs px-md py-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:opacity-95 whitespace-nowrap">
+              <span data-design-text-token="label-sm">Book appointment</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Branch 2 -->
+        <article data-city="Lahore" class="branch-card bg-surface border border-divider rounded-card p-xl flex flex-col gap-md justify-between">
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-sm bg-surface-subtle text-on-surface">LHR02</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Johar Town</h3>
+              </div>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Open today</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">18-G1, Khayaban-e-Firdousi, Johar Town, Lahore</p>
+            <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text pt-xs">
+              <span class="inline-flex items-center gap-xs">
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">08:00 – 21:00</span>
+              </span>
+              <span class="inline-flex items-center gap-xs tabular-nums">
+                <i data-lucide="phone" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">+92 42 3531 4420</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-divider flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">OPD · Gynecology · Lab</span>
+            <a href="#book-lhr02" class="inline-flex items-center gap-xs px-md py-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:opacity-95 whitespace-nowrap">
+              <span data-design-text-token="label-sm">Book appointment</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Branch 3 -->
+        <article data-city="Karachi" class="branch-card bg-surface border border-divider rounded-card p-xl flex flex-col gap-md justify-between">
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-sm bg-surface-subtle text-on-surface">KHI01</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Clifton</h3>
+              </div>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Open today</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Suite 4, Block 4, Clifton Road, Karachi</p>
+            <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text pt-xs">
+              <span class="inline-flex items-center gap-xs">
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">09:00 – 22:00</span>
+              </span>
+              <span class="inline-flex items-center gap-xs tabular-nums">
+                <i data-lucide="phone" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">+92 21 3583 7100</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-divider flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">OPD · Cardiology · Lab · Pharmacy</span>
+            <a href="#book-khi01" class="inline-flex items-center gap-xs px-md py-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:opacity-95 whitespace-nowrap">
+              <span data-design-text-token="label-sm">Book appointment</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Branch 4 -->
+        <article data-city="Islamabad" class="branch-card bg-surface border border-divider rounded-card p-xl flex flex-col gap-md justify-between">
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-sm bg-surface-subtle text-on-surface">ISB01</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">F-7 Markaz</h3>
+              </div>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Open today</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">14-A, Jinnah Super Market, Sector F-7, Islamabad</p>
+            <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text pt-xs">
+              <span class="inline-flex items-center gap-xs">
+                <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">08:30 – 20:30</span>
+              </span>
+              <span class="inline-flex items-center gap-xs tabular-nums">
+                <i data-lucide="phone" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="body-sm">+92 51 265 8812</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-divider flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">OPD · Dermatology · Lab</span>
+            <a href="#book-isb01" class="inline-flex items-center gap-xs px-md py-sm rounded-control bg-primary text-on-primary font-label text-label-sm hover:opacity-95 whitespace-nowrap">
+              <span data-design-text-token="label-sm">Book appointment</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    function setCity(city) {
+      document.getElementById('city-select').value = city;
+      filterBranches(city);
+    }
+    function filterBranches(city) {
+      document.querySelectorAll('.branch-card').forEach(card => {
+        card.hidden = city !== 'all' && card.dataset.city !== city;
+      });
+    }
+  </script>
+
+
+</body></html>

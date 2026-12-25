@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R-02 Appointment calendar — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#appointments" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Appointments</span>
+          </a>
+          <a href="#billing" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Billing</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Administration</span>
+          <a href="#staff" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Staff and roles</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Organization and branches</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search patients</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search patient by name, MR#, or phone..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">LHR01 Gulberg</span>
+        </div>
+
+        <div class="flex items-center gap-sm pl-md border-l border-divider">
+          <div class="w-7 h-7 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">
+            AS
+          </div>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Dr. Ayesha Siddiqui</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-1 p-xl flex flex-col gap-lg">
+      <!-- Header & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Appointment calendar</h1>
+          <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+            Wednesday, 23 Dec 2026 · LHR01 Gulberg
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <select aria-label="Filter by department" class="px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option>All departments</option>
+            <option>General OPD</option>
+            <option>Cardiology</option>
+            <option>Paediatrics</option>
+          </select>
+
+          <div class="inline-flex items-center border border-divider rounded-control bg-surface overflow-hidden">
+            <button type="button" aria-label="Previous day" class="px-sm py-sm hover:bg-surface-subtle text-secondary-text">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-on-surface border-x border-divider">23 Dec 2026</span>
+            <button type="button" aria-label="Next day" class="px-sm py-sm hover:bg-surface-subtle text-secondary-text">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button type="button" onclick="selectBookingMode(&#39;walkin&#39;)" class="inline-flex items-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+            <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Walk-in</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Slot Status Legend -->
+      <div class="flex flex-wrap items-center gap-lg bg-surface border border-divider rounded-card px-lg py-sm text-body-sm">
+        <span class="font-label text-label-sm text-secondary-text">Slot status:</span>
+        <span class="inline-flex items-center gap-xs text-success">
+          <i data-lucide="check-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Free</span>
+        </span>
+        <span class="inline-flex items-center gap-xs text-warning">
+          <i data-lucide="hourglass" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Held (10 min)</span>
+        </span>
+        <span class="inline-flex items-center gap-xs text-info">
+          <i data-lucide="user-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Booked</span>
+        </span>
+        <span class="inline-flex items-center gap-xs text-secondary-text">
+          <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Past</span>
+        </span>
+      </div>
+
+      <!-- Calendar Columns + Booking Side Panel -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-xl items-start">
+        <!-- Doctor Columns -->
+        <section class="xl:col-span-8 bg-surface border border-divider rounded-card overflow-hidden">
+          <div class="grid grid-cols-3 border-b border-divider bg-surface-subtle">
+            <div class="p-md border-r border-divider">
+              <div data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dr. Ayesha Siddiqui</div>
+              <div data-design-text-token="body-sm" class="text-body-sm text-secondary-text">General OPD · Room 102</div>
+            </div>
+            <div class="p-md border-r border-divider">
+              <div data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dr. Kamran Malik</div>
+              <div data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Cardiology · Room 105</div>
+            </div>
+            <div class="p-md">
+              <div data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dr. Sana Farooq</div>
+              <div data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Paediatrics · Room 108</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 divide-x divide-divider">
+            <!-- Column 1: Dr. Ayesha Siddiqui -->
+            <div class="p-md flex flex-col gap-sm">
+              <div class="p-sm rounded-control border border-divider bg-surface-subtle text-secondary-text flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>09:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Past</span>
+                </div>
+                <span class="text-body-sm">Imran Qureshi · Completed</span>
+              </div>
+
+              <div class="p-sm rounded-control border border-info/30 bg-info-container text-info flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>10:00 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>Booked</span>
+                </div>
+                <span class="text-body-sm text-on-surface">Tariq Mahmood · MR-2026-01482</span>
+              </div>
+
+              <div class="p-sm rounded-control border border-warning/30 bg-warning-container text-warning flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>10:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="hourglass" class="w-3.5 h-3.5"></i>Held</span>
+                </div>
+                <span class="text-body-sm text-on-surface">Patient OTP hold · 07:42 left</span>
+              </div>
+
+              <button type="button" class="text-left p-sm rounded-control border border-divider bg-surface hover:border-primary flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label text-success">
+                  <span class="text-on-surface">11:00 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Free</span>
+                </div>
+                <span class="text-body-sm text-secondary-text">PKR 1,500 · Click to book</span>
+              </button>
+
+              <button type="button" class="text-left p-sm rounded-control border-2 border-primary bg-primary-container flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label text-primary">
+                  <span class="text-on-surface">11:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Selected</span>
+                </div>
+                <span class="text-body-sm text-on-surface">PKR 1,500 · Ready in panel</span>
+              </button>
+            </div>
+
+            <!-- Column 2: Dr. Kamran Malik -->
+            <div class="p-md flex flex-col gap-sm">
+              <div class="p-sm rounded-control border border-divider bg-surface-subtle text-secondary-text flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>09:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Past</span>
+                </div>
+                <span class="text-body-sm">No appointment</span>
+              </div>
+
+              <button type="button" class="text-left p-sm rounded-control border border-divider bg-surface hover:border-primary flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label text-success">
+                  <span class="text-on-surface">10:00 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Free</span>
+                </div>
+                <span class="text-body-sm text-secondary-text">PKR 2,800 · Click to book</span>
+              </button>
+
+              <div class="p-sm rounded-control border border-info/30 bg-info-container text-info flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>10:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>Booked</span>
+                </div>
+                <span class="text-body-sm text-on-surface">Zainab Bibi · MR-2026-00891</span>
+              </div>
+
+              <div class="p-sm rounded-control border border-info/30 bg-info-container text-info flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>11:00 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>Booked</span>
+                </div>
+                <span class="text-body-sm text-on-surface">Salman Raza · MR-2025-11204</span>
+              </div>
+
+              <button type="button" class="text-left p-sm rounded-control border border-divider bg-surface hover:border-primary flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label text-success">
+                  <span class="text-on-surface">11:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Free</span>
+                </div>
+                <span class="text-body-sm text-secondary-text">PKR 2,800 · Click to book</span>
+              </button>
+            </div>
+
+            <!-- Column 3: Dr. Sana Farooq -->
+            <div class="p-md flex flex-col gap-sm">
+              <div class="p-sm rounded-control border border-divider bg-surface-subtle text-secondary-text flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>09:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Past</span>
+                </div>
+                <span class="text-body-sm">Zayd Tariq · Completed</span>
+              </div>
+
+              <div class="p-sm rounded-control border border-info/30 bg-info-container text-info flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>10:00 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>Booked</span>
+                </div>
+                <span class="text-body-sm text-on-surface">Hira Usman · MR-2026-01120</span>
+              </div>
+
+              <button type="button" class="text-left p-sm rounded-control border border-divider bg-surface hover:border-primary flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label text-success">
+                  <span class="text-on-surface">10:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Free</span>
+                </div>
+                <span class="text-body-sm text-secondary-text">PKR 1,800 · Click to book</span>
+              </button>
+
+              <div class="p-sm rounded-control border border-warning/30 bg-warning-container text-warning flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label">
+                  <span>11:00 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="hourglass" class="w-3.5 h-3.5"></i>Held</span>
+                </div>
+                <span class="text-body-sm text-on-surface">Staff hold · 04:18 left</span>
+              </div>
+
+              <button type="button" class="text-left p-sm rounded-control border border-divider bg-surface hover:border-primary flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm font-label text-success">
+                  <span class="text-on-surface">11:30 AM</span>
+                  <span class="inline-flex items-center gap-xs"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Free</span>
+                </div>
+                <span class="text-body-sm text-secondary-text">PKR 1,800 · Click to book</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Booking Side Panel -->
+        <aside class="xl:col-span-4 bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-divider pb-md">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Booking details</h2>
+              <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Dr. Ayesha Siddiqui · Room 102</p>
+            </div>
+            <span class="font-mono text-mono-sm px-sm py-xs rounded-control bg-primary-container text-on-primary-container">11:30 AM</span>
+          </div>
+
+          <!-- Mode Switch: Scheduled vs Walk-in -->
+          <div class="grid grid-cols-2 gap-xs p-xs bg-page border border-divider rounded-control">
+            <button id="mode-scheduled" type="button" onclick="selectBookingMode(&#39;scheduled&#39;)" class="py-xs px-sm rounded-control bg-surface border border-divider font-label text-label-sm text-on-surface">
+              Scheduled slot
+            </button>
+            <button id="mode-walkin" type="button" onclick="selectBookingMode(&#39;walkin&#39;)" class="py-xs px-sm rounded-control font-label text-label-sm text-secondary-text hover:text-on-surface">
+              Walk-in queue
+            </button>
+          </div>
+
+          <form onsubmit="event.preventDefault()" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="book-patient" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Patient (MRN, mobile, or name)</label>
+              <input id="book-patient" type="text" value="Bilal Tariq · MR-2026-01504 · 0333-4490123" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="book-reason" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Visit reason</label>
+              <input id="book-reason" type="text" value="Follow-up consultation" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="p-md rounded-control bg-page border border-divider flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Consultation fee</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">PKR 1,500</span>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="book-payment" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Payment handling</label>
+              <select id="book-payment" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option>Pay at branch counter</option>
+                <option>Mark paid (Cash received)</option>
+                <option>Mark paid (Card / POS)</option>
+              </select>
+            </div>
+
+            <button id="book-submit" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+              <i data-lucide="calendar-check" class="w-4 h-4" aria-hidden="true"></i>
+              <span id="book-submit-label" data-design-text-token="label-lg">Confirm booking</span>
+            </button>
+          </form>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    function selectBookingMode(mode) {
+      const sched = document.getElementById('mode-scheduled');
+      const walkin = document.getElementById('mode-walkin');
+      const label = document.getElementById('book-submit-label');
+      if (mode === 'walkin') {
+        walkin.className = 'py-xs px-sm rounded-control bg-surface border border-divider font-label text-label-sm text-on-surface';
+        sched.className = 'py-xs px-sm rounded-control font-label text-label-sm text-secondary-text hover:text-on-surface';
+        label.textContent = 'Register walk-in';
+      } else {
+        sched.className = 'py-xs px-sm rounded-control bg-surface border border-divider font-label text-label-sm text-on-surface';
+        walkin.className = 'py-xs px-sm rounded-control font-label text-label-sm text-secondary-text hover:text-on-surface';
+        label.textContent = 'Confirm booking';
+      }
+    }
+  </script>
+
+
+</body></html>

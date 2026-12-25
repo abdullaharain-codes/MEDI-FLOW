@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P-02 Doctors (Desktop) — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Public Navigation (No sign-in) -->
+  <header class="bg-surface border-b border-divider">
+    <div class="max-w-6xl mx-auto px-xl h-16 flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-2xl">
+        <a href="#home" class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center text-on-primary">
+            <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+        </a>
+
+        <nav aria-label="Public navigation" class="flex items-center gap-xs">
+          <a href="#home" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#doctors" aria-current="page" class="px-md py-sm rounded-control bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Doctors</span>
+          </a>
+          <a href="#branches" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Branches</span>
+          </a>
+          <a href="#services" class="px-md py-sm rounded-control text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+            <span data-design-text-token="label-lg">Services &amp; lab tests</span>
+          </a>
+        </nav>
+      </div>
+
+      <a href="#book" class="inline-flex items-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+        <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Book appointment</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-xl py-xl flex flex-col gap-xl">
+    <div class="flex flex-col gap-xs">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Doctors</h1>
+      <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+        Filter by specialty, language, branch, consultation fee, and next available slot.
+      </p>
+    </div>
+
+    <!-- Filters Bar -->
+    <section class="bg-surface border border-divider rounded-card p-lg grid grid-cols-5 gap-md">
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Specialty</span>
+        <select class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option>All specialties</option>
+          <option>General Medicine</option>
+          <option>Pediatrics</option>
+          <option>Cardiology</option>
+          <option>Dermatology</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Language</span>
+        <select class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option>Any language</option>
+          <option>Urdu</option>
+          <option>English</option>
+          <option>Punjabi</option>
+          <option>Sindhi</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Branch</span>
+        <select class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option>All branches</option>
+          <option>LHR01 Gulberg</option>
+          <option>LHR02 Johar Town</option>
+          <option>KHI01 Clifton</option>
+          <option>ISB01 F-7 Markaz</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Fee</span>
+        <select class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option>Any fee</option>
+          <option>Up to PKR 1,500</option>
+          <option>PKR 1,500 – 2,500</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Availability</span>
+        <select class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option>Today, 23 Dec 2026</option>
+          <option>Tomorrow, 24 Dec 2026</option>
+          <option>This week</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- Doctors List + Profile View -->
+    <div class="grid grid-cols-12 gap-xl items-start">
+      <!-- List -->
+      <div class="col-span-7 flex flex-col gap-md">
+        <article onclick="showProfile(&#39;ayesha&#39;)" class="bg-surface border border-primary rounded-card p-lg flex flex-col gap-md cursor-pointer">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dr. Ayesha Siddiqui</h2>
+              <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">MBBS, FCPS (Medicine) · General Physician</span>
+            </div>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">PKR 1,500</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text">
+            <span class="inline-flex items-center gap-xs text-success">
+              <i data-lucide="calendar-check" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Next free: Today, 16:30</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">LHR01 Gulberg</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="languages" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Urdu, English, Punjabi</span>
+            </span>
+          </div>
+        </article>
+
+        <article onclick="showProfile(&#39;hamza&#39;)" class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md cursor-pointer hover:border-input-border">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dr. Hamza Malik</h2>
+              <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">MBBS, FCPS (Pediatrics) · Pediatrician</span>
+            </div>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">PKR 1,800</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text">
+            <span class="inline-flex items-center gap-xs text-success">
+              <i data-lucide="calendar-check" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Next free: Today, 17:15</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">LHR02 Johar Town</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="languages" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Urdu, English</span>
+            </span>
+          </div>
+        </article>
+
+        <article onclick="showProfile(&#39;nadia&#39;)" class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md cursor-pointer hover:border-input-border">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dr. Nadia Farooq</h2>
+              <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">MBBS, MCPS (Dermatology) · Dermatologist</span>
+            </div>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">PKR 2,000</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text">
+            <span class="inline-flex items-center gap-xs text-info">
+              <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Next free: 24 Dec 2026, 10:00</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">ISB01 F-7 Markaz</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="languages" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Urdu, English</span>
+            </span>
+          </div>
+        </article>
+
+        <article onclick="showProfile(&#39;tariq&#39;)" class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md cursor-pointer hover:border-input-border">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dr. Tariq Mehmood</h2>
+              <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">MBBS, FCPS (Cardiology) · Cardiologist</span>
+            </div>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">PKR 2,500</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-lg text-body-sm text-secondary-text">
+            <span class="inline-flex items-center gap-xs text-success">
+              <i data-lucide="calendar-check" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Next free: Today, 18:00</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">KHI01 Clifton</span>
+            </span>
+            <span class="inline-flex items-center gap-xs">
+              <i data-lucide="languages" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm">Urdu, Sindhi, English</span>
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Doctor Profile View -->
+      <aside id="doctor-profile" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="col-span-5 bg-surface border border-divider rounded-card p-xl flex flex-col gap-lg">
+        <div class="flex items-start justify-between gap-md pb-md border-b border-divider">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Doctor profile</span>
+            <h2 id="prof-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Dr. Ayesha Siddiqui</h2>
+            <span id="prof-qual" data-design-text-token="body-sm" class="text-body-sm text-secondary-text">MBBS, FCPS (Medicine) · 11 years experience</span>
+          </div>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-md text-body-sm">
+          <div class="flex flex-col gap-xs">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Consultation fee</dt>
+            <dd id="prof-fee" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">PKR 1,500</dd>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Primary branch</dt>
+            <dd id="prof-branch" data-design-text-token="body-md" class="text-body-md text-on-surface">LHR01 Gulberg</dd>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Languages</dt>
+            <dd id="prof-lang" data-design-text-token="body-md" class="text-body-md text-on-surface">Urdu, English, Punjabi</dd>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">PMDC / PMC</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">64219-P</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-sm pt-sm border-t border-divider">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Next available slots (23 Dec 2026)</span>
+          <div class="flex flex-wrap gap-sm">
+            <button type="button" class="px-md py-sm rounded-control bg-primary-container text-on-primary-container border border-primary font-label text-label-sm tabular-nums">16:30</button>
+            <button type="button" class="px-md py-sm rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums hover:bg-surface-subtle">17:00</button>
+            <button type="button" class="px-md py-sm rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums hover:bg-surface-subtle">17:30</button>
+            <button type="button" class="px-md py-sm rounded-control bg-surface text-on-surface border border-input-border font-label text-label-sm tabular-nums hover:bg-surface-subtle">18:15</button>
+          </div>
+        </div>
+
+        <a href="#book" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+          <span data-design-text-token="label-lg">Book appointment</span>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    const profiles = {
+      ayesha: { name: 'Dr. Ayesha Siddiqui', qual: 'MBBS, FCPS (Medicine) · 11 years experience', fee: 'PKR 1,500', branch: 'LHR01 Gulberg', lang: 'Urdu, English, Punjabi' },
+      hamza: { name: 'Dr. Hamza Malik', qual: 'MBBS, FCPS (Pediatrics) · 9 years experience', fee: 'PKR 1,800', branch: 'LHR02 Johar Town', lang: 'Urdu, English' },
+      nadia: { name: 'Dr. Nadia Farooq', qual: 'MBBS, MCPS (Dermatology) · 8 years experience', fee: 'PKR 2,000', branch: 'ISB01 F-7 Markaz', lang: 'Urdu, English' },
+      tariq: { name: 'Dr. Tariq Mehmood', qual: 'MBBS, FCPS (Cardiology) · 14 years experience', fee: 'PKR 2,500', branch: 'KHI01 Clifton', lang: 'Urdu, Sindhi, English' }
+    };
+    function showProfile(id) {
+      const p = profiles[id];
+      document.getElementById('prof-name').textContent = p.name;
+      document.getElementById('prof-qual').textContent = p.qual;
+      document.getElementById('prof-fee').textContent = p.fee;
+      document.getElementById('prof-branch').textContent = p.branch;
+      document.getElementById('prof-lang').textContent = p.lang;
+    }
+  </script>
+
+
+</body></html>

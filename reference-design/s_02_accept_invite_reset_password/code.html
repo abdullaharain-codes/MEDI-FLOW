@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-02 Accept invite / reset password — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] py-2xl px-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="max-w-3xl mx-auto flex flex-col gap-xl">
+    <!-- Brand & Context Header -->
+    <header class="flex flex-wrap items-center justify-between gap-lg pb-lg border-b border-divider">
+      <div class="flex items-center gap-sm">
+        <div class="w-9 h-9 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Account Setup &amp; Security</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-sm px-md py-xs rounded-control bg-surface border border-divider">
+        <i data-lucide="user-check" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">
+          Dr. Sara Qureshi · <span class="text-secondary-text">Doctor, LHR01 Gulberg</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="flex flex-col gap-xs">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+        Accept invite and set up two-factor security
+      </h1>
+      <p data-design-text-token="body-md" class="text-body-md text-secondary-text">
+        Create a strong password, link your authenticator app, and save your recovery codes before signing in.
+      </p>
+    </div>
+
+    <!-- Step 1: Password Setup -->
+    <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-divider rounded-card p-xl flex flex-col gap-lg">
+      <header class="flex items-center justify-between">
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Set your password</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">Required for sara.qureshi@mediflow.pk</p>
+        </div>
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-on-success-container font-label text-label-sm">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Rules met</span>
+        </span>
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">New password</span>
+          <input id="new-pw" type="password" value="LahoreClinic2026!" oninput="checkPasswordRules(this.value)" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Confirm password</span>
+          <input type="password" value="LahoreClinic2026!" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <!-- 12+ Character Password Rules -->
+      <div class="bg-page border border-divider rounded-control p-lg flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text uppercase tracking-wider">Password requirements</span>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+          <li id="rule-len" class="flex items-center gap-sm text-body-sm text-success">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">At least 12 characters</span>
+          </li>
+          <li id="rule-case" class="flex items-center gap-sm text-body-sm text-success">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Uppercase and lowercase letters</span>
+          </li>
+          <li id="rule-num" class="flex items-center gap-sm text-body-sm text-success">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">At least one number or symbol</span>
+          </li>
+          <li class="flex items-center gap-sm text-body-sm text-success">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Not a previously used password</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Step 2: Authenticator QR & Code Check -->
+    <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-divider rounded-card p-xl flex flex-col gap-lg">
+      <div>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Link authenticator app</h2>
+        <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+          Scan the QR code with Google Authenticator or Microsoft Authenticator, then verify a 6-digit code.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-xl items-start">
+        <!-- Crisp inline SVG QR Code -->
+        <div class="md:col-span-4 flex flex-col items-start gap-sm">
+          <div class="p-md bg-surface border border-divider rounded-control">
+            <svg width="136" height="136" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Authenticator QR code">
+              <rect width="21" height="21" fill="#FFFFFF"></rect>
+              <!-- Top-left finder -->
+              <rect x="0" y="0" width="7" height="7" fill="#0F172A"></rect>
+              <rect x="1" y="1" width="5" height="5" fill="#FFFFFF"></rect>
+              <rect x="2" y="2" width="3" height="3" fill="#0F172A"></rect>
+              <!-- Top-right finder -->
+              <rect x="14" y="0" width="7" height="7" fill="#0F172A"></rect>
+              <rect x="15" y="1" width="5" height="5" fill="#FFFFFF"></rect>
+              <rect x="16" y="2" width="3" height="3" fill="#0F172A"></rect>
+              <!-- Bottom-left finder -->
+              <rect x="0" y="14" width="7" height="7" fill="#0F172A"></rect>
+              <rect x="1" y="15" width="5" height="5" fill="#FFFFFF"></rect>
+              <rect x="2" y="16" width="3" height="3" fill="#0F172A"></rect>
+              <!-- Data modules -->
+              <rect x="8" y="1" width="2" height="1" fill="#0F172A"></rect>
+              <rect x="11" y="2" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="8" y="4" width="1" height="3" fill="#0F172A"></rect>
+              <rect x="10" y="5" width="3" height="1" fill="#0F172A"></rect>
+              <rect x="1" y="8" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="4" y="9" width="3" height="1" fill="#0F172A"></rect>
+              <rect x="8" y="8" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="11" y="8" width="2" height="1" fill="#0F172A"></rect>
+              <rect x="14" y="9" width="3" height="2" fill="#0F172A"></rect>
+              <rect x="18" y="8" width="2" height="3" fill="#0F172A"></rect>
+              <rect x="2" y="11" width="3" height="2" fill="#0F172A"></rect>
+              <rect x="7" y="11" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="10" y="11" width="3" height="2" fill="#0F172A"></rect>
+              <rect x="15" y="12" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="18" y="13" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="9" y="14" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="12" y="15" width="3" height="2" fill="#0F172A"></rect>
+              <rect x="16" y="16" width="2" height="3" fill="#0F172A"></rect>
+              <rect x="8" y="18" width="3" height="2" fill="#0F172A"></rect>
+              <rect x="13" y="18" width="2" height="2" fill="#0F172A"></rect>
+              <rect x="19" y="18" width="2" height="2" fill="#0F172A"></rect>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Manual setup key</span>
+            <code data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface bg-surface-subtle px-sm py-xs rounded-sm">
+              JBSW Y3DP EHPK 3PXP
+            </code>
+          </div>
+        </div>
+
+        <!-- 6-digit code check -->
+        <div class="md:col-span-8 flex flex-col gap-md">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Enter 6-digit code to verify</span>
+            <div class="flex items-center gap-sm">
+              <input id="verify-code" type="text" value="492817" inputmode="numeric" maxlength="6" class="w-44 px-md py-sm rounded-control bg-surface border border-input-border font-mono text-mono-md text-on-surface tracking-widest tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" onclick="document.getElementById(&#39;code-verified&#39;).hidden = false" class="px-lg py-sm rounded-control bg-surface border border-input-border font-label text-label-lg text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-lg">Verify code</span>
+              </button>
+            </div>
+          </label>
+
+          <div id="code-verified" class="inline-flex items-center gap-sm text-success">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="text-body-sm font-medium">Authenticator verified on 23 Dec 2026</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: 10 Recovery Codes -->
+    <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-divider rounded-card p-xl flex flex-col gap-lg">
+      <div class="flex flex-wrap items-start justify-between gap-md">
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Save your 10 recovery codes</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+            Store these single-use codes securely. They let you sign in if your phone is lost or replaced.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded-control bg-surface border border-input-border font-label text-label-lg text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Download</span>
+          </button>
+          <button type="button" onclick="window.print()" class="inline-flex items-center gap-xs px-md py-sm rounded-control bg-surface border border-input-border font-label text-label-lg text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Print</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-sm p-lg rounded-control bg-page border border-divider font-mono text-mono-md text-on-surface tabular-nums">
+        <span data-design-text-token="mono-md">MF9K-42LP</span>
+        <span data-design-text-token="mono-md">TR7Q-88WX</span>
+        <span data-design-text-token="mono-md">HN3V-19ZC</span>
+        <span data-design-text-token="mono-md">PL6M-54YD</span>
+        <span data-design-text-token="mono-md">QW2R-71KJ</span>
+        <span data-design-text-token="mono-md">BV8N-36FG</span>
+        <span data-design-text-token="mono-md">XC4T-90HS</span>
+        <span data-design-text-token="mono-md">ZK5P-23LM</span>
+        <span data-design-text-token="mono-md">DG1W-67NB</span>
+        <span data-design-text-token="mono-md">JY4C-85VR</span>
+      </div>
+
+      <footer class="pt-md border-t border-divider flex items-center justify-between gap-md">
+        <span data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+          Codes are shown once and cannot be viewed again after activation.
+        </span>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+          <span data-design-text-token="label-lg">Complete setup</span>
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    function checkPasswordRules(val) {
+      const lenOk = val.length >= 12;
+      const caseOk = /[a-z]/.test(val) && /[A-Z]/.test(val);
+      const numOk = /[0-9!@#$%^&*]/.test(val);
+      document.getElementById('rule-len').className = 'flex items-center gap-sm text-body-sm ' + (lenOk ? 'text-success' : 'text-secondary-text');
+      document.getElementById('rule-case').className = 'flex items-center gap-sm text-body-sm ' + (caseOk ? 'text-success' : 'text-secondary-text');
+      document.getElementById('rule-num').className = 'flex items-center gap-sm text-body-sm ' + (numOk ? 'text-success' : 'text-secondary-text');
+    }
+  </script>
+
+
+</body></html>

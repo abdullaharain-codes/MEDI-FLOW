@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DR-04 Prescription and lab orders panel — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#appointments" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Appointments</span>
+          </a>
+          <a href="#billing" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Billing</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Administration</span>
+          <a href="#staff" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Staff and roles</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Organization and branches</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg shrink-0">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search patients</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search patient by name, MR#, or phone..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">LHR01 Gulberg</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">AS</div>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface font-medium">Dr. Ayesha Siddiqui</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Encounter + Open Prescription & Lab Orders Panel -->
+    <main class="flex-1 p-xl flex flex-col gap-lg">
+      <!-- Compact DR-03 Patient Banner -->
+      <section class="bg-surface border border-divider rounded-card px-lg py-md flex items-center justify-between gap-md flex-wrap">
+        <div class="flex items-center gap-md flex-wrap">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sadia Rehman</h1>
+          <span class="font-mono text-mono-sm text-on-surface bg-surface-subtle border border-divider px-sm py-0.5 rounded-control">MR-2026-01105</span>
+          <span class="text-body-sm text-secondary-text">34 yrs · Female · BP 152/96 · Temp 101.4 °F</span>
+        </div>
+        <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-control bg-danger-container text-danger text-label-sm font-medium">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          Allergies: Penicillin, Sulfa drugs
+        </span>
+      </section>
+
+      <!-- Split View: DR-03 Note Context (Left) + DR-04 Orders Panel (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- DR-03 Encounter Summary (Left 5 cols) -->
+        <section class="lg:col-span-5 bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-divider pb-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Encounter note</h2>
+            <span class="text-body-sm text-success inline-flex items-center gap-xs">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              Saved
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-sm text-body-sm">
+            <div>
+              <div class="text-label-sm text-secondary-text">Chief complaint</div>
+              <div class="text-on-surface">Fever, productive cough, and frontal headache for 2 days</div>
+            </div>
+            <div>
+              <div class="text-label-sm text-secondary-text">Diagnosis</div>
+              <div class="inline-flex items-center gap-xs mt-0.5 px-sm py-0.5 rounded-control bg-primary-container text-on-primary-container font-medium">
+                <span class="font-mono text-mono-sm">CA22.Z</span>
+                <span>Acute bronchitis, unspecified</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-label-sm text-secondary-text">Assessment &amp; plan</div>
+              <div class="text-on-surface">Acute bronchitis with fever-related BP elevation. Hydration, antipyretic, CBC &amp; CRP, follow-up on 28 Dec 2026.</div>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-divider flex flex-col gap-sm">
+            <div class="text-label-md font-medium text-on-surface">Current draft orders</div>
+            <div class="divide-y divide-divider text-body-sm">
+              <div class="py-xs flex items-center justify-between">
+                <div>
+                  <div class="font-medium text-on-surface">Panadol Extra (Paracetamol 500 mg)</div>
+                  <div class="text-secondary-text">Oral · 1 tab TDS · 5 days</div>
+                </div>
+                <span class="text-label-sm text-secondary-text">Qty 15</span>
+              </div>
+              <div class="py-xs flex items-center justify-between">
+                <div>
+                  <div class="font-medium text-on-surface">Complete Blood Count (CBC)</div>
+                  <div class="text-secondary-text">Lab · Routine</div>
+                </div>
+                <span class="text-label-sm text-secondary-text">PKR 1,200</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DR-04 Prescription and Lab Orders Panel (Right 7 cols) -->
+        <section class="lg:col-span-7 bg-surface border border-primary rounded-card p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-md border-b border-divider pb-md">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Prescription &amp; lab orders</h2>
+              <p class="text-body-sm text-secondary-text">Add medicines or lab tests to this encounter.</p>
+            </div>
+            <a href="../dr03-encounter/Encounter.html" class="px-sm py-xs rounded-control border border-divider text-body-sm text-on-surface hover:bg-surface-subtle">
+              Close panel
+            </a>
+          </div>
+
+          <!-- Medicine Search -->
+          <div class="flex flex-col gap-xs">
+            <label for="med-search" class="text-label-md font-medium text-on-surface">Medicine search</label>
+            <div class="relative">
+              <span aria-hidden="true" class="absolute left-md top-2.5 text-secondary-text pointer-events-none">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </span>
+              <input id="med-search" type="search" value="Amoxicillin + Clavulanic acid 625 mg (Augmentin) + Paracetamol" class="w-full pl-3xl pr-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Safety Warnings: Allergy, Duplicate Ingredient, Interaction -->
+          <div class="flex flex-col gap-sm">
+            <!-- Allergy Warning -->
+            <div class="p-md rounded-control bg-danger-container border border-danger/30 flex items-start gap-sm">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-danger shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="text-body-sm">
+                <div class="font-medium text-danger">Allergy warning: Penicillin</div>
+                <div class="text-on-surface">Amoxicillin contains a penicillin-class beta-lactam. Patient has documented Penicillin allergy (skin rash).</div>
+              </div>
+            </div>
+
+            <!-- Duplicate Ingredient Warning -->
+            <div class="p-md rounded-control bg-warning-container border border-warning/30 flex items-start gap-sm">
+              <i data-lucide="copy-check" class="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="text-body-sm">
+                <div class="font-medium text-warning">Duplicate ingredient warning: Paracetamol</div>
+                <div class="text-on-surface">Paracetamol is already present in active draft order (Panadol Extra 500 mg).</div>
+              </div>
+            </div>
+
+            <!-- Interaction Warning -->
+            <div class="p-md rounded-control bg-warning-container border border-warning/30 flex items-start gap-sm">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="text-body-sm">
+                <div class="font-medium text-warning">Interaction warning: Moderate</div>
+                <div class="text-on-surface">Combined use with high-dose NSAIDs may increase blood pressure and renal load in hypertensive readings.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dosing Fields -->
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="med-dose" class="text-label-sm font-medium text-on-surface">Dose</label>
+              <input id="med-dose" type="text" value="625 mg" class="px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="med-route" class="text-label-sm font-medium text-on-surface">Route</label>
+              <select id="med-route" class="px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option selected>Oral</option>
+                <option>IV</option>
+                <option>IM</option>
+                <option>Topical</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="med-freq" class="text-label-sm font-medium text-on-surface">Frequency</label>
+              <select id="med-freq" class="px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option>Once daily (OD)</option>
+                <option selected>Twice daily (BD)</option>
+                <option>Three times daily (TDS)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="med-duration" class="text-label-sm font-medium text-on-surface">Duration</label>
+              <input id="med-duration" type="text" value="5 days" class="px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="med-qty" class="text-label-sm font-medium text-on-surface">Quantity</label>
+              <input id="med-qty" type="number" value="10" class="px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="med-instructions" class="text-label-sm font-medium text-on-surface">Instructions</label>
+              <input id="med-instructions" type="text" value="After meals" class="px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Override Reason -->
+          <div class="flex flex-col gap-xs">
+            <label for="override-reason" class="text-label-sm font-medium text-on-surface">Override reason (required if proceeding despite warnings)</label>
+            <input id="override-reason" type="text" placeholder="Enter clinical justification for overriding allergy or interaction alert..." class="w-full px-md py-xs rounded-control bg-surface border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+
+          <!-- Lab Orders Quick Add -->
+          <div class="pt-sm border-t border-divider flex items-center justify-between gap-md flex-wrap">
+            <div class="flex items-center gap-sm flex-wrap">
+              <span class="text-label-sm font-medium text-on-surface">Lab order:</span>
+              <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-control bg-primary-container text-on-primary-container text-body-sm">
+                CRP (C-Reactive Protein) · PKR 950
+              </span>
+            </div>
+            <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-control bg-primary text-on-primary text-body-sm font-medium hover:opacity-95">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Add to encounter</span>
+            </button>
+          </div>
+
+          <!-- Limited Checks Disclaimer -->
+          <div class="p-sm rounded-control bg-info-container text-info text-body-sm flex items-start gap-sm">
+            <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <span>Checks are limited to recorded clinic allergies, active draft orders, and common interactions. Verify full medication history before prescribing.</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+
+</body></html>

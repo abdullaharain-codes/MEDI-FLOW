@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C-01 Shift — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#appointments" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Appointments</span>
+          </a>
+          <a href="#billing" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Billing</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Administration</span>
+          <a href="#staff" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Staff and roles</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Organization and branches</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search patients</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search patient by name, MR#, or phone..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">LHR01 Gulberg</span>
+        </div>
+
+        <div class="flex items-center gap-sm pl-md border-l border-divider">
+          <div class="w-7 h-7 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">
+            AS
+          </div>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Dr. Ayesha Siddiqui</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-1 p-xl flex flex-col gap-xl">
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Cashier shift</h1>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-control bg-success-container text-success font-label text-label-sm">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Open</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="text-body-sm text-secondary-text">
+            Shift #SH-2026-1223-A · Opened 23 Dec 2026 at 08:00 AM · Cashier: Bilal Ahmed
+          </p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button type="button" class="px-lg py-sm rounded-control border border-divider bg-surface text-on-surface font-label text-label-lg hover:bg-surface-subtle">
+            Open new shift
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-xl items-start">
+        <!-- Open Float & Totals by Method -->
+        <div class="xl:col-span-7 flex flex-col gap-xl">
+          <!-- Open with Counted Float -->
+          <section class="bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Opening float</h2>
+              <span class="text-body-sm text-secondary-text">Verified at 08:00 AM</span>
+            </div>
+            <div class="grid grid-cols-3 gap-md text-body-sm">
+              <div class="p-md rounded-control bg-page border border-divider">
+                <div class="text-secondary-text">Counted float</div>
+                <div class="font-title text-title-md text-on-surface tabular-nums mt-xs">PKR 15,000</div>
+              </div>
+              <div class="p-md rounded-control bg-page border border-divider">
+                <div class="text-secondary-text">Cash refunds</div>
+                <div class="font-title text-title-md text-danger tabular-nums mt-xs">-PKR 1,500</div>
+              </div>
+              <div class="p-md rounded-control bg-page border border-divider">
+                <div class="text-secondary-text">Expected drawer cash</div>
+                <div class="font-title text-title-md text-on-surface tabular-nums mt-xs">PKR 62,000</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Totals by Payment Method -->
+          <section class="bg-surface border border-divider rounded-card overflow-hidden">
+            <div class="px-lg py-md border-b border-divider flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Totals by method</h2>
+              <span class="text-body-sm text-secondary-text">39 transactions</span>
+            </div>
+            <table class="w-full text-left border-collapse text-body-sm">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-divider">
+                  <th scope="col" class="px-lg py-sm font-label text-label-sm text-secondary-text uppercase tracking-wider">Payment method</th>
+                  <th scope="col" class="px-lg py-sm font-label text-label-sm text-secondary-text uppercase tracking-wider">Count</th>
+                  <th scope="col" class="px-lg py-sm font-label text-label-sm text-secondary-text uppercase tracking-wider text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-divider">
+                <tr>
+                  <td class="px-lg py-md font-medium text-on-surface">Cash</td>
+                  <td class="px-lg py-md text-secondary-text tabular-nums">18</td>
+                  <td class="px-lg py-md text-right font-medium text-on-surface tabular-nums">PKR 48,500</td>
+                </tr>
+                <tr>
+                  <td class="px-lg py-md font-medium text-on-surface">Bank transfer</td>
+                  <td class="px-lg py-md text-secondary-text tabular-nums">9</td>
+                  <td class="px-lg py-md text-right font-medium text-on-surface tabular-nums">PKR 32,000</td>
+                </tr>
+                <tr>
+                  <td class="px-lg py-md font-medium text-on-surface">Wallet (JazzCash / Easypaisa)</td>
+                  <td class="px-lg py-md text-secondary-text tabular-nums">5</td>
+                  <td class="px-lg py-md text-right font-medium text-on-surface tabular-nums">PKR 11,500</td>
+                </tr>
+                <tr>
+                  <td class="px-lg py-md font-medium text-on-surface">Card terminal</td>
+                  <td class="px-lg py-md text-secondary-text tabular-nums">7</td>
+                  <td class="px-lg py-md text-right font-medium text-on-surface tabular-nums">PKR 24,000</td>
+                </tr>
+                <tr class="bg-surface-subtle font-title text-title-sm">
+                  <td class="px-lg py-md text-on-surface">Total collected</td>
+                  <td class="px-lg py-md text-secondary-text tabular-nums">39</td>
+                  <td class="px-lg py-md text-right text-on-surface tabular-nums">PKR 116,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- Close Shift with Counted Cash & Difference -->
+        <section class="xl:col-span-5 bg-surface border border-divider rounded-card p-lg flex flex-col gap-md">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Close shift</h2>
+            <p class="text-body-sm text-secondary-text">Count physical cash in the drawer to reconcile before closing.</p>
+          </div>
+
+          <form onsubmit="event.preventDefault()" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="counted-cash" class="font-label text-label-sm text-on-surface">Counted cash (PKR)</label>
+              <input id="counted-cash" type="number" value="61200" oninput="updateDifference(this.value)" class="w-full px-md py-sm rounded-control bg-surface border border-input-border font-mono text-mono-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="p-md rounded-control bg-page border border-divider flex flex-col gap-xs text-body-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-secondary-text">Expected cash</span>
+                <span class="tabular-nums text-on-surface">PKR 62,000</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-secondary-text">Counted cash</span>
+                <span id="summary-counted" class="tabular-nums text-on-surface">PKR 61,200</span>
+              </div>
+              <div class="pt-xs border-t border-divider flex items-center justify-between font-title text-title-sm">
+                <span class="text-on-surface">Difference</span>
+                <span id="summary-diff" class="tabular-nums text-danger">-PKR 800</span>
+              </div>
+            </div>
+
+            <!-- Over PKR 500 Manager Sign-off Warning -->
+            <div id="manager-warning" role="alert" class="bg-warning-container border border-warning/30 rounded-control p-md flex items-start gap-sm">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="flex flex-col gap-xs text-body-sm">
+                <span class="font-label text-label-sm text-warning">Manager sign-off required</span>
+                <p class="text-on-surface">Difference exceeds PKR 500. A branch manager must review and approve before closing.</p>
+              </div>
+            </div>
+
+            <div id="manager-signoff-fields" class="flex flex-col gap-md">
+              <div class="flex flex-col gap-xs">
+                <label for="manager-name" class="font-label text-label-sm text-on-surface">Manager name</label>
+                <input id="manager-name" type="text" value="Tariq Mahmood (Branch Manager)" class="w-full px-md py-sm rounded-control bg-surface border border-input-border text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label for="manager-pin" class="font-label text-label-sm text-on-surface">Manager sign-off code</label>
+                <input id="manager-pin" type="password" placeholder="Enter 6-digit approval code" class="w-full px-md py-sm rounded-control bg-surface border border-input-border font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+            </div>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+              <i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Close shift</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    function updateDifference(val) {
+      const counted = Number(val) || 0;
+      const expected = 62000;
+      const diff = counted - expected;
+      document.getElementById('summary-counted').textContent = 'PKR ' + counted.toLocaleString();
+      const diffEl = document.getElementById('summary-diff');
+      diffEl.textContent = (diff < 0 ? '-PKR ' : 'PKR ') + Math.abs(diff).toLocaleString();
+      diffEl.className = Math.abs(diff) > 500 ? 'tabular-nums text-danger' : 'tabular-nums text-success';
+      const needsManager = Math.abs(diff) > 500;
+      document.getElementById('manager-warning').hidden = !needsManager;
+      document.getElementById('manager-signoff-fields').hidden = !needsManager;
+    }
+  </script>
+
+
+</body></html>

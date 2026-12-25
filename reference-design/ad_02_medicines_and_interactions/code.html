@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AD-02 Medicines and interactions — MediFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0FDFA',
+        'on-primary-container': '#0F766E',
+        'page': '#F8FAFC',
+        'on-page': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#475569',
+        'divider': '#E2E8F0',
+        'input-border': '#64748B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#15803D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#B91C1C',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'control': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-page text-on-page font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="w-60 shrink-0 bg-surface border-r border-divider min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <div class="h-14 px-lg flex items-center gap-sm border-b border-divider">
+        <div class="w-7 h-7 rounded-control bg-primary flex items-center justify-center text-on-primary">
+          <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MediFlow</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="p-md flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Operations</span>
+          <a href="#patients" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Patients</span>
+          </a>
+          <a href="#lab" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="flask-conical" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Laboratory</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="px-md py-xs font-label text-label-sm text-secondary-text uppercase tracking-wider">Administration</span>
+          <a href="#lab-catalog" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="test-tubes" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Lab test catalog</span>
+          </a>
+          <a href="#medicines" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded-control bg-primary-container text-on-primary-container font-medium text-body-md">
+            <i data-lucide="pill" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Medicines</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="body-md">Organization and branches</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-divider flex flex-col gap-xs">
+      <a href="#account" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">My account</span>
+      </a>
+      <a href="#sign-out" class="flex items-center gap-sm px-md py-sm rounded-control text-body-md text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="body-md">Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-divider px-xl flex items-center justify-between gap-lg shrink-0">
+      <div class="w-full max-w-md">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search medicines</span>
+          <span aria-hidden="true" class="absolute left-md text-secondary-text pointer-events-none flex items-center">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="search" placeholder="Search generic, brand, or active ingredient..." class="w-full pl-3xl pr-md py-xs rounded-control bg-page border border-input-border text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <div class="flex items-center gap-xs px-md py-xs rounded-control bg-page border border-divider">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Organization Admin</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-subtle border border-divider flex items-center justify-center font-label text-label-sm text-on-surface">KM</div>
+          <span data-design-text-token="body-sm" class="text-body-sm text-on-surface font-medium">Dr. Kamran Malik</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 p-xl flex flex-col gap-lg">
+      <div class="flex items-center justify-between gap-md flex-wrap">
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Medicines and interactions</h1>
+          <p class="text-body-sm text-secondary-text">Maintain clinic formulary entries, prescription/controlled flags, and drug interaction pairs.</p>
+        </div>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="inline-flex items-center gap-sm px-md py-sm rounded-control border border-divider bg-surface text-body-sm font-medium text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Add interaction pair</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-sm px-md py-sm rounded-control bg-primary text-on-primary text-body-sm font-medium hover:opacity-95">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Add medicine</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Medicines Formulary Table -->
+      <section class="bg-surface border border-divider rounded-card overflow-hidden">
+        <div class="px-lg py-md border-b border-divider flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Formulary</h2>
+          <span class="text-label-sm text-secondary-text">4 medicines shown</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-divider text-label-sm text-secondary-text uppercase">
+                <th class="py-sm px-md font-medium">Generic &amp; Brand</th>
+                <th class="py-sm px-md font-medium">Ingredients</th>
+                <th class="py-sm px-md font-medium">Strength &amp; Form</th>
+                <th class="py-sm px-md font-medium">Pack size</th>
+                <th class="py-sm px-md font-medium">Flags</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider text-body-sm">
+              <tr class="hover:bg-page">
+                <td class="py-md px-md">
+                  <div class="font-medium text-on-surface">Co-amoxiclav</div>
+                  <div class="text-label-sm text-secondary-text">Brand: Augmentin</div>
+                </td>
+                <td class="py-md px-md text-secondary-text">Amoxicillin, Clavulanic acid</td>
+                <td class="py-md px-md text-on-surface">625 mg · Tablet</td>
+                <td class="py-md px-md text-secondary-text">12 tablets</td>
+                <td class="py-md px-md">
+                  <span class="px-sm py-0.5 rounded-control bg-info-container text-info text-label-sm font-medium">Rx only</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-page">
+                <td class="py-md px-md">
+                  <div class="font-medium text-on-surface">Alprazolam</div>
+                  <div class="text-label-sm text-secondary-text">Brand: Xanax</div>
+                </td>
+                <td class="py-md px-md text-secondary-text">Alprazolam</td>
+                <td class="py-md px-md text-on-surface">0.5 mg · Tablet</td>
+                <td class="py-md px-md text-secondary-text">30 tablets</td>
+                <td class="py-md px-md flex items-center gap-xs">
+                  <span class="px-sm py-0.5 rounded-control bg-info-container text-info text-label-sm font-medium">Rx only</span>
+                  <span class="px-sm py-0.5 rounded-control bg-danger-container text-danger text-label-sm font-medium">Controlled</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-page">
+                <td class="py-md px-md">
+                  <div class="font-medium text-on-surface">Paracetamol + Caffeine</div>
+                  <div class="text-label-sm text-secondary-text">Brand: Panadol Extra</div>
+                </td>
+                <td class="py-md px-md text-secondary-text">Paracetamol 500 mg, Caffeine 65 mg</td>
+                <td class="py-md px-md text-on-surface">565 mg · Tablet</td>
+                <td class="py-md px-md text-secondary-text">100 tablets</td>
+                <td class="py-md px-md">
+                  <span class="px-sm py-0.5 rounded-control bg-surface-subtle text-secondary-text text-label-sm font-medium">OTC</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Interaction Pairs Table -->
+      <section class="bg-surface border border-divider rounded-card overflow-hidden">
+        <div class="px-lg py-md border-b border-divider flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Interaction pairs</h2>
+          <span class="text-label-sm text-secondary-text">Checked during prescribing</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-divider text-label-sm text-secondary-text uppercase">
+                <th class="py-sm px-md font-medium">Pair</th>
+                <th class="py-sm px-md font-medium">Severity</th>
+                <th class="py-sm px-md font-medium">Clinical advice</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider text-body-sm">
+              <tr>
+                <td class="py-md px-md font-medium text-on-surface">Ciprofloxacin + Tizanidine</td>
+                <td class="py-md px-md">
+                  <span class="px-sm py-0.5 rounded-control bg-danger-container text-danger text-label-sm font-medium">High</span>
+                </td>
+                <td class="py-md px-md text-on-surface">Contraindicated. Markedly increases tizanidine plasma concentration and risk of severe hypotension.</td>
+              </tr>
+              <tr>
+                <td class="py-md px-md font-medium text-on-surface">Ibuprofen + Lisinopril</td>
+                <td class="py-md px-md">
+                  <span class="px-sm py-0.5 rounded-control bg-warning-container text-warning text-label-sm font-medium">Moderate</span>
+                </td>
+                <td class="py-md px-md text-on-surface">NSAIDs may reduce antihypertensive effect and impair renal function. Monitor BP and serum creatinine.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+
+</body></html>
