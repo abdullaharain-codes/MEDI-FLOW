@@ -20,77 +20,28 @@ Copy-Item .env.example .env
 # Edit .env with real local values before starting services.
 ```
 
-### 2) Start local infrastructure (Docker Compose)
+### 2) Start everything with one command
 Docker Compose runs **MySQL 8.4**, **Redis**, **SeaweedFS (S3)**, and **ClamAV**.
-MySQL is published on `127.0.0.1:3307` and Redis on `127.0.0.1:6380` (local MySQL 8.0 on 3306 and local Redis on 6379 are not used). Set `REDIS_URL=redis://:<REDIS_PASSWORD>@127.0.0.1:6380/0` in `.env`.
+MySQL is published on `127.0.0.1:3307` and Redis on `127.0.0.1:6380` (local MySQL 8.0 on 3306 and local Redis on 6379 are not used).
+Set `REDIS_URL=redis://:<REDIS_PASSWORD>@127.0.0.1:6380/0` in `.env` (the password must equal `REDIS_PASSWORD`).
 
-```powershell
-docker compose --env-file .env up -d
-docker compose ps
-```
-
-### 3) Install API dependencies (uv)
-Use the system Python 3.14.11 (do not use uv-managed Python).
-
-```powershell
-cd apps/api
-$env:UV_PYTHON_PREFERENCE = "only-system"
-uv sync --dev
-```
-
-### 4) Install web dependencies (pnpm)
-```powershell
-cd ../web
-pnpm install
-```
-
-### 5) Run the API (host, hot reload)
-Open a new PowerShell window:
+`scripts/dev.ps1` loads `.env`, checks that ports 8000 and 3000 are free and `REDIS_URL` agrees with `REDIS_PASSWORD`, starts the containers, then starts the API and web app with hot reload:
 
 ```powershell
 cd D:\mediflow
-Get-Content .env | ForEach-Object {
-  if ($_ -match '^\s*#' -or $_ -match '^\s*$') { return }
-  $name, $value = $_ -split '=', 2
-  [Environment]::SetEnvironmentVariable($name, $value, 'Process')
-}
-cd apps/api
-$env:UV_PYTHON_PREFERENCE = "only-system"
-uv run --no-sync python -m uvicorn mediflow.main:app --reload --host 127.0.0.1 --port 8000
+powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1
 ```
 
-Health endpoint: `http://127.0.0.1:8000/api/v1/health`
+If your PowerShell execution policy allows local scripts, `.\scripts\dev.ps1` also works.
 
-### 6) Run the web app (host, hot reload)
-Open a new PowerShell window:
-
-```powershell
-cd D:\mediflow
-Get-Content .env | ForEach-Object {
-  if ($_ -match '^\s*#' -or $_ -match '^\s*$') { return }
-  $name, $value = $_ -split '=', 2
-  [Environment]::SetEnvironmentVariable($name, $value, 'Process')
-}
-cd apps/web
-pnpm dev
-```
-
-Web page: `http://localhost:3000` (shows API/MySQL/Redis health via Next.js `/api` rewrite)
-
-### 7) Run Celery worker/scheduler (host, Windows)
-Open new PowerShell windows and load `.env` the same way as above, then:
-
-```powershell
-cd D:\mediflow\apps\api
-$env:UV_PYTHON_PREFERENCE = "only-system"
-uv run --no-sync python -m celery -A mediflow.worker.celery_app worker --pool=solo --loglevel=INFO
-```
-
-```powershell
-cd D:\mediflow\apps\api
-$env:UV_PYTHON_PREFERENCE = "only-system"
-uv run --no-sync python -m celery -A mediflow.worker.celery_app beat --loglevel=INFO
-```
+- API health endpoint: `http://127.0.0.1:8000/api/v1/health`
+- Web health page: `http://localhost:3000` (uses Next.js `/api` rewrite to the API)
+- Dev logs and process IDs are printed by the script (logs live under `$env:TEMP\mediflow-dev`).
+- To stop only the MediFlow API and web dev servers (never local Redis or MySQL 8.0):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1
+  ```
+- To stop the containers as well, then run `docker compose --env-file .env down`.
 
 ## Tests and checks
 
