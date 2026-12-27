@@ -1,6 +1,6 @@
 # MediFlow
 
-MediFlow is a modular monolith for clinic operations (scheduling, billing, clinical, lab, pharmacy). This repository is in **P0.1 Setup**.
+MediFlow is a modular monolith for clinic operations (scheduling, billing, clinical, lab, pharmacy). This repository is in **P0.2 CI and core**.
 
 ## Local setup (Windows / PowerShell)
 
@@ -55,11 +55,17 @@ Get-Content .env | ForEach-Object {
 }
 cd apps/api
 $env:UV_PYTHON_PREFERENCE = "only-system"
+uv sync --frozen --dev
+uv run --no-sync alembic upgrade head
+uv run --no-sync python -m mediflow.core.grants
 uv run --no-sync ruff check .
 uv run --no-sync ruff format --check .
-uv run --no-sync python -m pytest -q
 uv run --no-sync mypy
+uv run --no-sync pytest -m unit
+uv run --no-sync pytest -m integration
 ```
+
+All API commands use `uv run` (Python 3.14.11 via system Python with `UV_PYTHON_PREFERENCE=only-system` on Windows). `pytest -m integration` runs only against `mediflow_test` and applies grants there; the grants CLI without arguments targets `mediflow`.
 
 If `mypy` is blocked by local Windows Application Control policy, run it in Docker (uses an isolated `/tmp/api-venv` so the Windows `.venv` is untouched):
 
@@ -76,7 +82,14 @@ pnpm typecheck
 pnpm test
 ```
 
+## CI
+`.github/workflows/ci.yml` runs on `push` and `pull_request` with `permissions: contents: read` and all actions pinned by full commit SHA:
+- `api`: uv 0.14.0, Python 3.14.11, `cp .env.example .env`, `docker compose up -d --wait mysql redis`, `uv sync --frozen --dev`, Alembic upgrade, grants CLI, ruff, mypy, `pytest -m unit`, `pytest -m integration` (all via `uv run`).
+- `web`: Node 24.18.0, pnpm 12.30.1, `pnpm install --frozen-lockfile`, lint, typecheck, test, build.
+- `security`: full-history gitleaks 8.30.1 (image pinned by digest), `pip-audit==2.10.1`, `pnpm audit --audit-level=high`, Trivy 0.77.0 (`vuln,secret,misconfig`), and guards against tracked secrets or `reference-design` mentions under `apps/`.
+- `sbom`: CycloneDX API SBOM (`uv export --frozen --format cyclonedx1.5`) and CycloneDX web SBOM (Trivy), uploaded as the `sbom` artifact.
+
 ## Notes
-- P0.1 only includes setup + health check. No authentication, domain models, or business features.
+- P0.2 includes CI plus core errors, structured logging, DB base, grants, and test harness. No authentication, domain models, or business features yet.
 - `reference-design/` is visual reference only. Never import it. It is excluded from Docker builds and must be deleted before deployment.
 - The SRS source file in this repo is `MediFlow-SRS.md`.
