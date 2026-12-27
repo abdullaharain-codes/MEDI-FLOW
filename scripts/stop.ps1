@@ -15,7 +15,7 @@ function Test-MediFlowOwned([object]$proc, [string]$port) {
     $cmd = [string]$proc.CommandLine
     if ([string]::IsNullOrWhiteSpace($cmd)) { return $false }
     if ($port -eq 8000) {
-        return ($cmd -match 'mediflow\.main:app')
+        return ($cmd -match 'mediflow\.main:create_app')
     }
     if ($port -eq 3000) {
         return ($cmd -like "*$root*" -and ($cmd -match 'next' -or $cmd -match 'pnpm.*dev'))
@@ -77,7 +77,7 @@ foreach ($entry in @(@(8000, 'API'), @(3000, 'web'))) {
 # Include uvicorn multiprocessing spawn children whose parent is a confirmed API target.
 $apiTargetPids = @($targets.Keys | Where-Object {
     $proc = $processMap[[int]$_]
-    $null -ne $proc -and ([string]$proc.CommandLine -match 'mediflow\.main:app')
+    $null -ne $proc -and ([string]$proc.CommandLine -match 'mediflow\.main:create_app')
 } | ForEach-Object { [int]$_ })
 foreach ($proc in $processMap.Values) {
     $pidValue = [int]$proc.ProcessId

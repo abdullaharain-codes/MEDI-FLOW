@@ -120,7 +120,7 @@ $pnpm = (Get-Command pnpm.cmd -ErrorAction Stop).Source
 Write-Host 'Starting API (hot reload) and web app (hot reload)...'
 try {
     $api = Start-Process -FilePath $uv `
-        -ArgumentList @('run', '--no-sync', 'python', '-m', 'uvicorn', 'mediflow.main:app', '--reload', '--host', '127.0.0.1', '--port', '8000') `
+        -ArgumentList @('run', '--no-sync', 'python', '-m', 'uvicorn', '--factory', 'mediflow.main:create_app', '--reload', '--host', '127.0.0.1', '--port', '8000') `
         -WorkingDirectory (Join-Path $root 'apps/api') `
         -RedirectStandardOutput $apiOut -RedirectStandardError $apiErr -WindowStyle Hidden -PassThru
     $startedPids += [int]$api.Id

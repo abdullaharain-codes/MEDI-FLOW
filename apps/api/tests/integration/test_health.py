@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 from mediflow.core.config import Settings
 from mediflow.main import create_app
 
+pytestmark = pytest.mark.integration
+
 
 def test_health_reports_ok_when_dependencies_are_available(settings: Settings) -> None:
     app = create_app(settings)
@@ -26,6 +28,7 @@ def test_health_reports_degraded_when_dependencies_are_unavailable() -> None:
         api_host="127.0.0.1",
         api_port=8000,
         database_url="mysql+pymysql://bad:bad@127.0.0.1:1/bad",
+        migrator_database_url="mysql+pymysql://bad:bad@127.0.0.1:1/bad",
         redis_url="redis://:bad@127.0.0.1:1/0",
     )
     app = create_app(broken)
@@ -49,6 +52,7 @@ def test_health_logs_exception_class_names_only(caplog: pytest.LogCaptureFixture
         api_host="127.0.0.1",
         api_port=8000,
         database_url="mysql+pymysql://secret-user:secret-pass@127.0.0.1:1/bad",
+        migrator_database_url="mysql+pymysql://secret-user:secret-pass@127.0.0.1:1/bad",
         redis_url="redis://:secret-pass@127.0.0.1:1/0",
     )
     app = create_app(broken)

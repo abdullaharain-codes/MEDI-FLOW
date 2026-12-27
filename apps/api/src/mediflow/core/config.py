@@ -7,9 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
+    # Secrets come from environment variables only; no .env file is read by application code.
     model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
     )
@@ -21,6 +20,7 @@ class Settings(BaseSettings):
     api_port: int = Field(default=8000, ge=1, le=65535)
 
     database_url: str = Field(min_length=1)
+    migrator_database_url: str = Field(min_length=1)
     redis_url: str = Field(min_length=1)
 
 

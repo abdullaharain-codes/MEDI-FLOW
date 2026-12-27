@@ -8,11 +8,15 @@ from redis import Redis
 
 from mediflow.core.config import Settings, get_settings
 from mediflow.core.db import create_db_engine
+from mediflow.core.exception_handlers import register_exception_handlers
 from mediflow.core.health import check_mysql, check_redis
+from mediflow.core.logging import configure_logging
+from mediflow.core.request_id import RequestContextMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
+    configure_logging(resolved_settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -33,6 +37,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             engine.dispose()
 
     app = FastAPI(title=resolved_settings.app_name, lifespan=lifespan)
+    app.add_middleware(RequestContextMiddleware)
+    register_exception_handlers(app)
 
     @app.get("/api/v1/health")
     def health() -> JSONResponse:
@@ -47,6 +53,3 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=200 if ok else 503, content=payload)
 
     return app
-
-
-app = create_app()
