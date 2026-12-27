@@ -1,4 +1,4 @@
-﻿# Environment and secrets
+# Environment and secrets
 .env
 .env.*
 !.env.example
@@ -20,6 +20,8 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+
+*.tsbuildinfo
 
 # Test / tooling caches
 coverage/

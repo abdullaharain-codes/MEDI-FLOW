@@ -13,6 +13,7 @@ dependencies = [
   "cryptography==51.0.1",
   "redis==8.2.1",
   "celery==5.7.0",
+  "alembic==1.20.1",
 ]
 
 [dependency-groups]
@@ -34,6 +35,11 @@ packages = ["src/mediflow"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-ra"
+markers = [
+  "unit: pure unit tests with no database or network dependency",
+  "integration: tests against real MySQL 8.4 (mediflow_test) and Redis",
+]
 
 [tool.ruff]
 line-length = 100

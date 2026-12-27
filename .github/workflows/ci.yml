@@ -1,0 +1,171 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (uv + MySQL + Redis)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+      - name: Copy .env and start MySQL and Redis
+        run: |
+          cp .env.example .env
+          set -a
+          . ./.env
+          set +a
+          docker compose up -d --wait --wait-timeout 300 mysql redis || {
+            docker compose ps
+            docker compose logs mysql
+            exit 1
+          }
+      - name: Sync, migrate, and grant
+        working-directory: apps/api
+        run: |
+          set -a
+          . ../../.env
+          set +a
+          uv sync --frozen --dev
+          uv run --no-sync alembic upgrade head
+          uv run --no-sync python -m mediflow.core.grants
+          TEST_MIGRATOR_DATABASE_URL="$(uv run --no-sync python -c 'import os; from mediflow.core.db import derive_test_migrator_url; print(derive_test_migrator_url(os.environ["MIGRATOR_DATABASE_URL"]))')"
+          uv run --no-sync python -m mediflow.core.grants --database-url "$TEST_MIGRATOR_DATABASE_URL"
+      - name: Lint, type-check, and test
+        working-directory: apps/api
+        run: |
+          set -a
+          . ../../.env
+          set +a
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+          uv run --no-sync mypy
+          uv run --no-sync pytest -m unit
+          uv run --no-sync pytest -m integration
+
+  web:
+    name: Web (Node + pnpm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.30.1'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: Install
+        working-directory: apps/web
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        working-directory: apps/web
+        run: pnpm lint
+      - name: Type-check
+        working-directory: apps/web
+        run: pnpm typecheck
+      - name: Test
+        working-directory: apps/web
+        run: pnpm test
+      - name: Build
+        working-directory: apps/web
+        run: pnpm build
+
+  security:
+    name: Security (secrets, dependencies, config)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.30.1'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: Reject tracked secrets and forbidden references
+        run: |
+          if git ls-files | grep -Ei '(^|/)\.env$|\.(pem|key|p12|pfx|jks)$|(^|/)secrets?/|(^|/)backups?/'; then
+            echo "::error::Tracked secret-like file detected" >&2
+            exit 1
+          fi
+          if grep -rni --exclude-dir=node_modules --exclude-dir=.next --exclude='*.tsbuildinfo' 'reference-design' apps/; then
+            echo "::error::Forbidden reference-design mention under apps/" >&2
+            exit 1
+          fi
+      - name: Gitleaks 8.30.1
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f detect --source /repo --config /repo/.gitleaks.toml --redact --exit-code 1
+      - name: pip-audit 2.10.1
+        working-directory: apps/api
+        run: |
+          uv export --frozen --format requirements-txt --no-emit-project --output-file "$RUNNER_TEMP/api-requirements.txt"
+          uvx --from pip-audit==2.10.1 pip-audit -r "$RUNNER_TEMP/api-requirements.txt"
+      - name: pnpm audit
+        working-directory: apps/web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm audit --audit-level=high
+      - name: Trivy 0.77.0 (vuln, secret, misconfig)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: 'v0.77.0'
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          timeout: 10m
+          skip-dirs: node_modules,.next
+
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+      - name: API SBOM
+        working-directory: apps/api
+        run: uv export --frozen --format cyclonedx1.5 --output-file "$GITHUB_WORKSPACE/api-sbom.json"
+      - name: Web SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: 'v0.77.0'
+          scan-type: fs
+          scan-ref: apps/web
+          format: cyclonedx
+          output: web-sbom.json
+          timeout: 10m
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            api-sbom.json
+            web-sbom.json
+          if-no-files-found: error

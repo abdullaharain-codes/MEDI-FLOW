@@ -1,0 +1,10 @@
+title = "MediFlow secret scan configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Only the exact fake placeholders documented in .env.example"
+condition = "and"
+paths = ['''(^|/)\.env\.example$''']
+regexes = ['''change-me-(root-password|migrator-password|app-password|redis-password)''']

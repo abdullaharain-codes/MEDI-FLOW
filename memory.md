@@ -1,13 +1,13 @@
 # MediFlow Memory
 
 ## Now
-- Release / phase: R0 / P0.1 Setup
+- Release / phase: R0 / P0.2 CI and core
 - Status: in progress
-- Next action: User reviews P0.1 verification results and confirms the P0.1 gate (checkbox stays unticked until confirmed). `.env` is already correct.
+- Next action: User reviews P0.2 CI proof (green + red gate) and decides on merge. `.env` is already correct.
 
 ## Tracker
-- [ ] P0.1 Setup
-- [ ] P0.2 CI and core
+- [x] P0.1 Setup
+- [x] P0.2 CI and core
 - [ ] P0.3 Staff identity
 - [ ] P0.4 Permissions
 - [ ] P0.5 Audit
@@ -49,34 +49,50 @@
 | 2026-12-25 | Health check logs only the failed dependency's exception class name; response stays status-only (no URLs, passwords, tracebacks) | P0.1 diagnostics without leaking secrets. |
 | 2026-12-25 | Keep ESLint 10 only if `pnpm lint` runs clean with `eslint-config-next`; stop and report before changing versions if plugin crashes | User instruction; avoid silent toolchain drift. |
 | 2026-12-27 | `scripts/dev.ps1` launches `pnpm.cmd` (not `pnpm.ps1`), stops everything it started if API/web fails or exits, and uses 10s health request timeouts | PowerShell 5.1 `Start-Process` cannot run `pnpm.ps1`; localhost proxy health can exceed 2s under load. |
+| 2026-12-27 | `ValidationFailed` always returns HTTP 422 | SRS 11.2 allows 400 / 422; one status per error code. |
+| 2026-12-27 | CI copies `.env.example` to `.env`, runs `docker compose up -d --wait mysql redis`, and exports `.env`; grants CLI targets `mediflow`, test grants on `mediflow_test` are verified by `pytest -m integration` | No real secrets in CI; both databases converge without extra CLI flags. |
+| 2026-12-27 | SBOM: API via `uv export --frozen --format cyclonedx1.5`, web via Trivy CycloneDX; do not add `cyclonedx-bom` | Native exports, no extra dependency. |
+| 2026-12-27 | All workflow actions pinned by full commit SHA (peeled annotated tags where needed); gitleaks 8.30.1 pinned by image digest; Trivy installed via release tag `v0.77.0` | Supply-chain pinning; `setup-trivy` requires the `v`-prefixed release tag. |
 
 ## Map of the code
 | Area | Path | Notes |
 |---|---|---|
-| API entry | `apps/api/src/mediflow/main.py` | FastAPI app factory + `/api/v1/health`. |
+| API entry | `apps/api/src/mediflow/main.py` | `create_app` factory (`uvicorn --factory mediflow.main:create_app`) + `/api/v1/health`. |
 | API settings | `apps/api/src/mediflow/core/config.py` | Env-validated settings (no real defaults for secrets). |
 | API DB | `apps/api/src/mediflow/core/db.py` | SQLAlchemy sync engine (PyMySQL). |
 | API health checks | `apps/api/src/mediflow/core/health.py` | MySQL `SELECT 1` + Redis `PING`; logs exception class name only. |
-| Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, starts compose + API + web (`pnpm.cmd`), cleans up started processes on failure. |
+| Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, waits for compose `mysql redis`, runs `alembic upgrade head` + `mediflow.core.grants`, then starts API (`--factory mediflow.main:create_app`) + web (`pnpm.cmd`); calls `Stop-Dev` on any failure. |
 | Dev stopper | `scripts/stop.ps1` | Stops only MediFlow-owned API/web process trees on 8000/3000; never local Redis or MySQL 8.0. |
-| Worker stub | `apps/api/src/mediflow/worker.py` | Celery app (broker/backend from env). |
+| Worker stub | `apps/api/src/mediflow/celery_app.py`, `worker.py` | `celery_app = create_celery_app()` entrypoint (`celery -A mediflow.celery_app.celery_app worker --pool=solo` / `beat`); broker/backend from env. |
 | API tests | `apps/api/tests/integration/test_health.py` | Real health endpoint test (ok + degraded). |
 | Web app | `apps/web/src/app/page.tsx` | Health status page (loading/ok/degraded/error). |
 | Web test | `apps/web/tests/page.test.tsx` | Vitest + Testing Library page test. |
 | Compose | `docker-compose.yml` | MySQL/Redis/SeaweedFS/ClamAV with health checks. |
 | MySQL init | `infra/mysql/init/01-init.sh` | Creates DBs/users; passwords from env. |
+| CI workflow | `.github/workflows/ci.yml` | SHA-pinned `api`, `web`, `security`, `sbom` jobs on push/PR. |
+| Secret-scan allowlist | `.gitleaks.toml` | Allows only exact `change-me-*` placeholders in `.env.example`. |
+| Core errors | `apps/api/src/mediflow/core/errors.py` | `ValidationFailed` (422), structured error responses. |
+| Core logging | `apps/api/src/mediflow/core/logging.py` | `JsonHandler` with `RedactingFilter` on `record.getMessage()`, uvicorn loggers routed to redacted handler. |
+| Core request ID | `apps/api/src/mediflow/core/request_id.py` | `RequestContextMiddleware` catches unhandled exceptions: safe 500 before response start; after start logs exception class name only and sends no second response. |
+| Core DB and grants | `apps/api/src/mediflow/core/db.py`, `grants.py` | `assert_mediflow_database`, `derive_test_migrator_url`, repeatable grants CLI. |
+| API test harness | `apps/api/tests/conftest.py`, `tests/integration/` | Loads root `.env`, restricts DDL/grants to `mediflow_test`, `unit` and `integration` markers. |
 
 ## Commands
 - start everything: `powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1` (loads `.env`, guards ports 8000/3000 and `REDIS_URL`, starts compose + API + web)
 - start infra only: `docker compose --env-file .env up -d`
-- api deps: `cd apps/api; $env:UV_PYTHON_PREFERENCE = "only-system"; uv sync --dev` (system Python 3.14.11, not uv-managed)
-- api dev: `cd apps/api; uv run --no-sync python -m uvicorn mediflow.main:app --reload --host 127.0.0.1 --port 8000` (local App Control blocks `uvicorn.exe`; use `python -m`)
-- worker: `cd apps/api; uv run --no-sync python -m celery -A mediflow.worker.celery_app worker --pool=solo --loglevel=INFO`
-- scheduler: `cd apps/api; uv run --no-sync python -m celery -A mediflow.worker.celery_app beat --loglevel=INFO`
+- api deps: `cd apps/api; $env:UV_PYTHON_PREFERENCE = "only-system"; uv sync --frozen --dev` (system Python 3.14.11, not uv-managed)
+- api migrate: `cd apps/api; uv run --no-sync alembic upgrade head`
+- api grants: `cd apps/api; uv run --no-sync python -m mediflow.core.grants`
+- api dev: `cd apps/api; uv run --no-sync uvicorn --factory mediflow.main:create_app --reload --host 127.0.0.1 --port 8000`
+- worker: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app worker --pool=solo --loglevel=INFO`
+- scheduler: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app beat --loglevel=INFO`
 - web deps: `cd apps/web; pnpm install`
 - web dev: `cd apps/web; pnpm dev`
 - api test: `cd apps/api; uv run --no-sync python -m pytest -q`
+- api unit tests: `cd apps/api; uv run --no-sync pytest -m unit`
+- api integration tests: `cd apps/api; uv run --no-sync pytest -m integration`
 - api lint: `cd apps/api; uv run --no-sync ruff check .`
+- api format check: `cd apps/api; uv run --no-sync ruff format --check .`
 - api types (local; blocked on this machine by Windows Application Control): `cd apps/api; uv run --no-sync mypy`
 - api types (verified in Docker): `cd D:\mediflow; docker run --rm -v "${PWD}:/work" -w /work/apps/api python:3.14.11-slim sh -lc "pip install --quiet uv==0.14.0 && UV_PROJECT_ENVIRONMENT=/tmp/api-venv uv sync --dev --python python3 --python-preference only-system --frozen && /tmp/api-venv/bin/python -m mypy"`
 - web lint: `cd apps/web; pnpm lint`
@@ -87,10 +103,11 @@
 | Severity | Issue | Phase |
 |---|---|---|
 | Medium | uv-managed Python 3.14.11 is blocked by Windows Application Control on this machine (`os error 4551`); use system Python 3.14.11 with `UV_PYTHON_PREFERENCE=only-system`. | P0.1 |
-| Medium | Local `mypy` and `uvicorn.exe`/`console_scripts` are blocked by Windows Application Control; use `python -m uvicorn` and mypy in Docker (`python:3.14.11-slim`, `UV_PROJECT_ENVIRONMENT=/tmp/api-venv`). | P0.1 |
+| Medium | Local `mypy` is blocked by Windows Application Control; run mypy in Docker (`python:3.14.11-slim`, `UV_PROJECT_ENVIRONMENT=/tmp/api-venv`). | P0.1 |
 | Low | ESLint 10 peer warnings from `eslint-config-next@16.5.3` plugins (declare support up to eslint 9) but `pnpm lint` runs clean; kept per instruction. | P0.1 |
+| Medium | grants give full write access to any table not named audit_*; review append-only tables in P0.5 | P0.5 |
 
 ## Last session
-- Done: Fixed `scripts/dev.ps1` (`pnpm.cmd`, process cleanup on failure/exit, 10s health timeouts); health check logs exception class name only with test that no secrets/tracebacks leak; `.gitignore` ignores `celerybeat-schedule*`, staged celerybeat files removed; README simplified to single-command start/stop. P0.1 gate fix only, no P0.2 work.
-- Verified how: `stop.ps1` then `dev.ps1` ready; `http://localhost:3000/api/v1/health` `200 {"status":"ok","mysql":"ok","redis":"ok"}`; headless Chrome `Overall status OK`, `MySQL OK`, `Redis OK`; `stop.ps1` then ports 8000/3000 free. Forced-failure test (fake `pnpm.cmd` exiting 1) confirmed cleanup with exit 1 and no leftover processes. API tests `3 passed`, `ruff check .` passed, `ruff format --check .` 11 files formatted, Docker mypy `Success: no issues found in 11 source files`, `pnpm lint`/`typecheck` exit 0, `pnpm test` 2 passed, `compose ps` all 4 healthy (API tests require `.env` loaded into the shell first, per README).
-- Left unfinished: User review of P0.1 gate (phase unchecked); local `mypy` and `uvicorn.exe` blocked by Windows App Control (Docker mypy / `python -m uvicorn` documented).
+- Done: P0.1 gate ticked. P0.2 added core errors, redacting structured logging, safe-500 request middleware, SQLAlchemy DB base, repeatable grants CLI, isolated `mediflow_test` integration harness, and SHA-pinned CI (`api`, `web`, `security`, `sbom`). Updated `memory.md` and `README.md` with `uv run` commands.
+- Verified how: local `ruff check`/`format --check`, `pytest -q` (38 passed), Docker mypy (`Success: no issues found in 26 source files`), gitleaks digest clean, `uv export` CycloneDX + `pip-audit==2.10.1`, `pnpm audit --audit-level=high`. CI green on `d26b657` (run 52113034815); red gate proven on temporary branch `p0.2-gate-check` with one intentionally failing unit test (run 52113471887), then branch deleted. Not merged.
+- Left unfinished: User review of P0.2 gate (phase unchecked); local `mypy` and `uvicorn.exe` blocked by Windows App Control (Docker mypy / `python -m uvicorn` documented).
