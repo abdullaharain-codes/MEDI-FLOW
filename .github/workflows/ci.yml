@@ -25,7 +25,11 @@ jobs:
           set -a
           . ./.env
           set +a
-          docker compose up -d --wait mysql redis
+          docker compose up -d --wait --wait-timeout 300 mysql redis || {
+            docker compose ps
+            docker compose logs mysql
+            exit 1
+          }
       - name: Sync, migrate, and grant
         working-directory: apps/api
         run: |
