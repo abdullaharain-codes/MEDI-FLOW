@@ -101,9 +101,24 @@ docker compose --env-file .env up -d
 if ($LASTEXITCODE -ne 0) {
     Stop-Dev 'docker compose up -d failed.'
 }
-docker compose --env-file .env ps
+docker compose --env-file .env up -d --wait --wait-timeout 300 mysql redis
 if ($LASTEXITCODE -ne 0) {
-    Stop-Dev 'docker compose ps failed.'
+    Stop-Dev 'docker compose up -d --wait --wait-timeout 300 mysql redis failed.'
+}
+
+Write-Host 'Applying migrations and grants...'
+Push-Location (Join-Path $root 'apps/api')
+try {
+    uv run --no-sync alembic upgrade head
+    if ($LASTEXITCODE -ne 0) {
+        Stop-Dev 'alembic upgrade head failed.'
+    }
+    uv run --no-sync python -m mediflow.core.grants
+    if ($LASTEXITCODE -ne 0) {
+        Stop-Dev 'python -m mediflow.core.grants failed.'
+    }
+} finally {
+    Pop-Location
 }
 
 $logDir = Join-Path $env:TEMP 'mediflow-dev'

@@ -7,7 +7,7 @@
 
 ## Tracker
 - [x] P0.1 Setup
-- [ ] P0.2 CI and core
+- [x] P0.2 CI and core
 - [ ] P0.3 Staff identity
 - [ ] P0.4 Permissions
 - [ ] P0.5 Audit
@@ -57,13 +57,13 @@
 ## Map of the code
 | Area | Path | Notes |
 |---|---|---|
-| API entry | `apps/api/src/mediflow/main.py` | FastAPI app factory + `/api/v1/health`. |
+| API entry | `apps/api/src/mediflow/main.py` | `create_app` factory (`uvicorn --factory mediflow.main:create_app`) + `/api/v1/health`. |
 | API settings | `apps/api/src/mediflow/core/config.py` | Env-validated settings (no real defaults for secrets). |
 | API DB | `apps/api/src/mediflow/core/db.py` | SQLAlchemy sync engine (PyMySQL). |
 | API health checks | `apps/api/src/mediflow/core/health.py` | MySQL `SELECT 1` + Redis `PING`; logs exception class name only. |
-| Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, starts compose + API + web (`pnpm.cmd`), cleans up started processes on failure. |
+| Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, waits for compose `mysql redis`, runs `alembic upgrade head` + `mediflow.core.grants`, then starts API (`--factory mediflow.main:create_app`) + web (`pnpm.cmd`); calls `Stop-Dev` on any failure. |
 | Dev stopper | `scripts/stop.ps1` | Stops only MediFlow-owned API/web process trees on 8000/3000; never local Redis or MySQL 8.0. |
-| Worker stub | `apps/api/src/mediflow/worker.py` | Celery app (broker/backend from env). |
+| Worker stub | `apps/api/src/mediflow/celery_app.py`, `worker.py` | `celery_app = create_celery_app()` entrypoint (`celery -A mediflow.celery_app.celery_app worker --pool=solo` / `beat`); broker/backend from env. |
 | API tests | `apps/api/tests/integration/test_health.py` | Real health endpoint test (ok + degraded). |
 | Web app | `apps/web/src/app/page.tsx` | Health status page (loading/ok/degraded/error). |
 | Web test | `apps/web/tests/page.test.tsx` | Vitest + Testing Library page test. |
@@ -73,7 +73,7 @@
 | Secret-scan allowlist | `.gitleaks.toml` | Allows only exact `change-me-*` placeholders in `.env.example`. |
 | Core errors | `apps/api/src/mediflow/core/errors.py` | `ValidationFailed` (422), structured error responses. |
 | Core logging | `apps/api/src/mediflow/core/logging.py` | `JsonHandler` with `RedactingFilter` on `record.getMessage()`, uvicorn loggers routed to redacted handler. |
-| Core request ID | `apps/api/src/mediflow/core/request_id.py` | `RequestContextMiddleware` catches unhandled exceptions and returns a safe 500. |
+| Core request ID | `apps/api/src/mediflow/core/request_id.py` | `RequestContextMiddleware` catches unhandled exceptions: safe 500 before response start; after start logs exception class name only and sends no second response. |
 | Core DB and grants | `apps/api/src/mediflow/core/db.py`, `grants.py` | `assert_mediflow_database`, `derive_test_migrator_url`, repeatable grants CLI. |
 | API test harness | `apps/api/tests/conftest.py`, `tests/integration/` | Loads root `.env`, restricts DDL/grants to `mediflow_test`, `unit` and `integration` markers. |
 
@@ -83,9 +83,9 @@
 - api deps: `cd apps/api; $env:UV_PYTHON_PREFERENCE = "only-system"; uv sync --frozen --dev` (system Python 3.14.11, not uv-managed)
 - api migrate: `cd apps/api; uv run --no-sync alembic upgrade head`
 - api grants: `cd apps/api; uv run --no-sync python -m mediflow.core.grants`
-- api dev: `cd apps/api; uv run --no-sync python -m uvicorn mediflow.main:app --reload --host 127.0.0.1 --port 8000` (local App Control blocks `uvicorn.exe`; use `python -m`)
-- worker: `cd apps/api; uv run --no-sync python -m celery -A mediflow.worker.celery_app worker --pool=solo --loglevel=INFO`
-- scheduler: `cd apps/api; uv run --no-sync python -m celery -A mediflow.worker.celery_app beat --loglevel=INFO`
+- api dev: `cd apps/api; uv run --no-sync uvicorn --factory mediflow.main:create_app --reload --host 127.0.0.1 --port 8000`
+- worker: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app worker --pool=solo --loglevel=INFO`
+- scheduler: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app beat --loglevel=INFO`
 - web deps: `cd apps/web; pnpm install`
 - web dev: `cd apps/web; pnpm dev`
 - api test: `cd apps/api; uv run --no-sync python -m pytest -q`
@@ -103,8 +103,9 @@
 | Severity | Issue | Phase |
 |---|---|---|
 | Medium | uv-managed Python 3.14.11 is blocked by Windows Application Control on this machine (`os error 4551`); use system Python 3.14.11 with `UV_PYTHON_PREFERENCE=only-system`. | P0.1 |
-| Medium | Local `mypy` and `uvicorn.exe`/`console_scripts` are blocked by Windows Application Control; use `python -m uvicorn` and mypy in Docker (`python:3.14.11-slim`, `UV_PROJECT_ENVIRONMENT=/tmp/api-venv`). | P0.1 |
+| Medium | Local `mypy` is blocked by Windows Application Control; run mypy in Docker (`python:3.14.11-slim`, `UV_PROJECT_ENVIRONMENT=/tmp/api-venv`). | P0.1 |
 | Low | ESLint 10 peer warnings from `eslint-config-next@16.5.3` plugins (declare support up to eslint 9) but `pnpm lint` runs clean; kept per instruction. | P0.1 |
+| Medium | grants give full write access to any table not named audit_*; review append-only tables in P0.5 | P0.5 |
 
 ## Last session
 - Done: P0.1 gate ticked. P0.2 added core errors, redacting structured logging, safe-500 request middleware, SQLAlchemy DB base, repeatable grants CLI, isolated `mediflow_test` integration harness, and SHA-pinned CI (`api`, `web`, `security`, `sbom`). Updated `memory.md` and `README.md` with `uv run` commands.

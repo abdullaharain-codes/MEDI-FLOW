@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -11,6 +12,7 @@ import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
+from starlette.types import Message, Receive, Scope, Send
 
 from mediflow.core.errors import SlotTaken
 from mediflow.core.exception_handlers import register_exception_handlers
@@ -164,3 +166,39 @@ def test_structured_logs_carry_request_context_without_secrets_or_patient_data(
     assert "12345-6789012-3" not in combined
     assert "abc123" not in combined
     assert "Traceback" not in combined
+
+
+def test_exception_after_response_started_logs_class_without_second_response() -> None:
+    async def failing_app(scope: Scope, receive: Receive, send: Send) -> None:
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"partial", "more_body": True})
+        raise RuntimeError("SuperSecret123 after response started")
+
+    scope: Scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/probe/stream",
+        "headers": [(b"x-request-id", b"req-stream-1")],
+        "state": {},
+    }
+    messages: list[Message] = []
+
+    async def send(message: Message) -> None:
+        messages.append(message)
+
+    async def receive() -> Message:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    with _capture_handler_logs() as stream:
+        asyncio.run(RequestContextMiddleware(failing_app)(scope, receive, send))
+
+    assert [message["type"] for message in messages] == [
+        "http.response.start",
+        "http.response.body",
+    ]
+    assert messages[0]["status"] == 200
+    assert messages[1]["body"] == b"partial"
+    output = stream.getvalue()
+    assert "error after response started: RuntimeError" in output
+    assert "SuperSecret123" not in output
+    assert "Traceback" not in output

@@ -70,29 +70,40 @@ class RequestContextMiddleware:
         state["request_id"] = request_id
         start = time.perf_counter()
         status_code = 500
+        response_started = False
 
         async def send_with_request_id(message: Message) -> None:
-            nonlocal status_code
+            nonlocal status_code, response_started
             if message["type"] == "http.response.start":
                 status_code = int(message["status"])
                 headers = MutableHeaders(message)
                 headers[REQUEST_ID_HEADER] = request_id
+                response_started = True
             await send(message)
 
         try:
             await self.app(scope, receive, send_with_request_id)
         except Exception as exc:
-            # Lazy import avoids a circular dependency with exception_handlers.
-            from fastapi.requests import Request
-
-            from mediflow.core.errors import InternalError
-            from mediflow.core.exception_handlers import error_response
+            if response_started:
+                # The response is already on the wire; never send a second one.
+                logger.error(
+                    "error after response started: %s",
+                    type(exc).__name__,
+                    extra={"request_id": request_id},
+                )
+                return
 
             logger.error(
                 "unhandled error: %s",
                 type(exc).__name__,
                 extra={"request_id": request_id},
             )
+            # Lazy import avoids a circular dependency with exception_handlers.
+            from fastapi.requests import Request
+
+            from mediflow.core.errors import InternalError
+            from mediflow.core.exception_handlers import error_response
+
             safe_500 = error_response(
                 Request(scope),
                 code=InternalError.code,
