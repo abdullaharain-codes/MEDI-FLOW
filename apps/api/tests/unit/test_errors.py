@@ -11,6 +11,7 @@ from mediflow.core.errors import (
     DuplicateReference,
     InsufficientStock,
     InternalError,
+    InvalidCredentials,
     InvalidTransition,
     NotFound,
     PermissionDenied,
@@ -29,6 +30,7 @@ pytestmark = pytest.mark.unit
 ERROR_CASES: list[tuple[type[DomainError], int, str]] = [
     (ValidationFailed, 422, "VALIDATION_FAILED"),
     (SessionExpired, 401, "SESSION_EXPIRED"),
+    (InvalidCredentials, 401, "INVALID_CREDENTIALS"),
     (PermissionDenied, 403, "PERMISSION_DENIED"),
     (NotFound, 404, "NOT_FOUND"),
     (SlotTaken, 409, "SLOT_TAKEN"),

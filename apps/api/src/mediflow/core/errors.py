@@ -31,6 +31,12 @@ class SessionExpired(DomainError):
     message = "Your session has expired. Please sign in again."
 
 
+class InvalidCredentials(DomainError):
+    code = "INVALID_CREDENTIALS"
+    status_code = 401
+    message = "Invalid email, password or verification code."
+
+
 class PermissionDenied(DomainError):
     code = "PERMISSION_DENIED"
     status_code = 403
