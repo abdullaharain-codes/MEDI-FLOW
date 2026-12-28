@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from sqlalchemy import CreateTable, ForeignKey
@@ -25,7 +29,21 @@ pytestmark = pytest.mark.unit
 
 
 def test_base_declares_no_business_tables() -> None:
-    assert Base.metadata.tables == {}
+    # Check in a fresh interpreter: domain modules register their models on the
+    # shared metadata when the whole test suite runs in one process.
+    src = Path(__file__).resolve().parents[2] / "src"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import mediflow.core.base as b; print(len(b.Base.metadata.tables))",
+        ],
+        env={**os.environ, "PYTHONPATH": str(src)},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == "0"
 
 
 def test_utc_now_is_timezone_aware() -> None:

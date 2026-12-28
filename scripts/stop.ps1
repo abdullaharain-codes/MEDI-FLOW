@@ -1,4 +1,4 @@
-# Stops only the MediFlow API and web dev process trees on ports 8000 and 3000.
+# Stops only the MediFlow API, web, Celery worker and beat dev process trees.
 # Never stops local redis-server or MySQL 8.0.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -21,6 +21,13 @@ function Test-MediFlowOwned([object]$proc, [string]$port) {
         return ($cmd -like "*$root*" -and ($cmd -match 'next' -or $cmd -match 'pnpm.*dev'))
     }
     return $false
+}
+
+function Test-MediFlowCelery([object]$proc) {
+    if ($null -eq $proc) { return $false }
+    $cmd = [string]$proc.CommandLine
+    if ([string]::IsNullOrWhiteSpace($cmd)) { return $false }
+    return ($cmd -match 'celery' -and $cmd -match 'mediflow\.celery_app' -and $cmd -match '\b(worker|beat)\b')
 }
 
 function Get-Ancestry([int]$startPid) {
@@ -74,6 +81,19 @@ foreach ($entry in @(@(8000, 'API'), @(3000, 'web'))) {
     }
 }
 
+# Include MediFlow Celery worker and beat trees (they do not listen on a local port).
+$celeryCount = 0
+foreach ($proc in $processMap.Values) {
+    $pidValue = [int]$proc.ProcessId
+    if ($pidValue -gt 100 -and (Test-MediFlowCelery $proc)) {
+        $targets[$pidValue] = $true
+        $celeryCount++
+    }
+}
+if ($celeryCount -gt 0) {
+    Write-Host "Found MediFlow Celery worker/beat process(es)."
+}
+
 # Include uvicorn multiprocessing spawn children whose parent is a confirmed API target.
 $apiTargetPids = @($targets.Keys | Where-Object {
     $proc = $processMap[[int]$_]
@@ -89,7 +109,7 @@ foreach ($proc in $processMap.Values) {
 }
 
 if ($targets.Count -eq 0) {
-    Write-Host 'No MediFlow API or web dev processes are running.'
+    Write-Host 'No MediFlow API, web, worker or beat dev processes are running.'
     exit 0
 }
 
@@ -118,4 +138,4 @@ foreach ($port in @(8000, 3000)) {
     }
     Write-Host "Port $port is free."
 }
-Write-Host 'MediFlow dev servers stopped (local Redis and MySQL untouched).'
+Write-Host 'MediFlow dev processes stopped (local Redis and MySQL untouched).'

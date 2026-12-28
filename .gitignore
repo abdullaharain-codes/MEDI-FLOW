@@ -30,6 +30,7 @@ coverage/
 .ruff_cache/
 .vitest/
 celerybeat-schedule*
+apps/api/.outbox/
 
 # OS / editor
 .DS_Store

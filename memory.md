@@ -1,9 +1,9 @@
 # MediFlow Memory
 
 ## Now
-- Release / phase: R0 / P0.2 CI and core
+- Release / phase: R0 / P0.3 Staff identity (part A foundation only)
 - Status: in progress
-- Next action: User reviews P0.2 CI proof (green + red gate) and decides on merge. `.env` is already correct.
+- Next action: User reviews P0.3 part A proof plus 5 review-finding fixes on `p0.3-staff-identity` (CI green) and decides on merge. `.env` has exactly one 64-hex `APP_ENCRYPTION_KEY` and `APP_ORIGIN=http://localhost:3000`.
 
 ## Tracker
 - [x] P0.1 Setup
@@ -53,6 +53,13 @@
 | 2026-12-27 | CI copies `.env.example` to `.env`, runs `docker compose up -d --wait mysql redis`, and exports `.env`; grants CLI targets `mediflow`, test grants on `mediflow_test` are verified by `pytest -m integration` | No real secrets in CI; both databases converge without extra CLI flags. |
 | 2026-12-27 | SBOM: API via `uv export --frozen --format cyclonedx1.5`, web via Trivy CycloneDX; do not add `cyclonedx-bom` | Native exports, no extra dependency. |
 | 2026-12-27 | All workflow actions pinned by full commit SHA (peeled annotated tags where needed); gitleaks 8.30.1 pinned by image digest; Trivy installed via release tag `v0.77.0` | Supply-chain pinning; `setup-trivy` requires the `v`-prefixed release tag. |
+| 2026-12-28 | P0.3 part A built on `p0.2-ci-core` (`aece549`), not `origin/main` (P0.1); `argon2-cffi==25.1.0` and `pyotp==2.12.5` pinned (MIT, latest PyPI) | `core/base.py`, `migrations/env.py`, redacting logging and CI exist only on P0.2 branch. |
+| 2026-12-28 | `APP_ENCRYPTION_KEY` is required 64 hex chars (32 bytes) in `Settings`; `.env.example` keeps `change-me-encryption-key`; tests generate their own runtime key in `tests/conftest.py` | AES-256-GCM and HMAC-SHA256 need a validated key; CI green with placeholders and no real secret in git. |
+| 2026-12-28 | Raw tokens/links never stored: SHA-256 digests in `auth_tokens`/`sessions`, AES-GCM encrypted outbox payload written in caller's transaction, payload cleared after send or final failure | SRS security; beat publishes every 10s with `FOR UPDATE SKIP LOCKED` and max 5 attempts; logs redacted. |
+| 2026-12-28 | `Base.__table_args__` return type widened to accept constraint tuples or options dict | Allows `CheckConstraint` tuples on identity models while keeping `TABLE_OPTIONS` default. |
+| 2026-12-29 | `UTC_DATETIME_6` is `UTCDateTime6` (`TypeDecorator[datetime]`, `cache_ok=True`, MySQL `DATETIME(fsp=6)`): bind rejects naive (`ValueError`), converts to UTC and strips tzinfo; result returns aware UTC | Prevents naive/aware mismatch without a new migration (`alembic check` reports no changes). |
+| 2026-12-29 | `invite_staff` re-invites `invited` staff accounts on the same row (consumes unused invite tokens) and raises `ValueError` for active/disabled or non-staff; `disable_account` also consumes all unused `auth_tokens` | Review findings 1 and 3; prevents duplicate-email `IntegrityError` and stale token reuse. |
+| 2026-12-29 | Celery `publish_outbox` uses `LocalEmailAdapter` only when `app_env == "local"` and raises `RuntimeError` first otherwise; `publish_pending` marks max-attempt rows idle >5 min as failed and clears payload before claiming | Prevents silent file-only email delivery outside local and stuck rows lingering forever after worker crash on 5th attempt. |
 
 ## Map of the code
 | Area | Path | Notes |
@@ -62,7 +69,13 @@
 | API DB | `apps/api/src/mediflow/core/db.py` | SQLAlchemy sync engine (PyMySQL). |
 | API health checks | `apps/api/src/mediflow/core/health.py` | MySQL `SELECT 1` + Redis `PING`; logs exception class name only. |
 | Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, waits for compose `mysql redis`, runs `alembic upgrade head` + `mediflow.core.grants`, then starts API (`--factory mediflow.main:create_app`) + web (`pnpm.cmd`); calls `Stop-Dev` on any failure. |
-| Dev stopper | `scripts/stop.ps1` | Stops only MediFlow-owned API/web process trees on 8000/3000; never local Redis or MySQL 8.0. |
+| Dev stopper | `scripts/stop.ps1` | Stops only MediFlow-owned API/web/Celery worker/beat process trees; never local Redis or MySQL 8.0. |
+| Security primitives | `apps/api/src/mediflow/core/security.py` | Argon2id password hashing, SHA-256 token digests, AES-256-GCM encryption, domain-separated HMAC-SHA256 recovery codes. |
+| ULID and email | `apps/api/src/mediflow/core/ulid.py`, `core/email.py` | Dependency-free Crockford ULID; `EmailAdapter` interface + `LocalEmailAdapter` writing JSON to `apps/api/.outbox/` (gitignored). |
+| Identity models | `apps/api/src/mediflow/modules/identity/models.py` | `accounts`, `mfa_devices`, `recovery_codes`, `sessions`, `auth_tokens`, `outbox_events`; single Alembic migration `e97ac25de1f6_identity_foundation.py`. |
+| Identity rules | `apps/api/src/mediflow/modules/identity/service.py`, `outbox.py`, `cli.py` | 48h single-use invite, disable + revoke sessions, transactional outbox publisher, `invite`/`disable` CLI. |
+| Celery worker/beat | `apps/api/src/mediflow/worker.py`, `celery_app.py` | `mediflow.publish_outbox` beat every 10s; redacted JSON logs on `celery*` loggers; `--pool=solo`. |
+| Identity tests | `apps/api/tests/unit/test_security.py`, `tests/integration/test_identity_foundation.py` | Settings key validation, ULID, crypto, redacting logs, migration up/down/up, unique email + MySQL 3819 check, no raw token in DB, outbox send/retry, disable revokes sessions. |
 | Worker stub | `apps/api/src/mediflow/celery_app.py`, `worker.py` | `celery_app = create_celery_app()` entrypoint (`celery -A mediflow.celery_app.celery_app worker --pool=solo` / `beat`); broker/backend from env. |
 | API tests | `apps/api/tests/integration/test_health.py` | Real health endpoint test (ok + degraded). |
 | Web app | `apps/web/src/app/page.tsx` | Health status page (loading/ok/degraded/error). |
@@ -88,12 +101,15 @@
 - scheduler: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app beat --loglevel=INFO`
 - web deps: `cd apps/web; pnpm install`
 - web dev: `cd apps/web; pnpm dev`
-- api test: `cd apps/api; uv run --no-sync python -m pytest -q`
-- api unit tests: `cd apps/api; uv run --no-sync pytest -m unit`
-- api integration tests: `cd apps/api; uv run --no-sync pytest -m integration`
+- api test: `cd apps/api; uv run --no-sync python -m pytest -q` (use `python -m`; `pytest.exe` is blocked by Windows Application Control)
+- api unit tests: `cd apps/api; uv run --no-sync python -m pytest -m unit`
+- api integration tests: `cd apps/api; uv run --no-sync python -m pytest -m integration`
 - api lint: `cd apps/api; uv run --no-sync ruff check .`
 - api format check: `cd apps/api; uv run --no-sync ruff format --check .`
 - api types (local; blocked on this machine by Windows Application Control): `cd apps/api; uv run --no-sync mypy`
+- identity invite CLI: load `.env` into process env, then `cd apps/api; uv run --no-sync python -m mediflow.modules.identity.cli invite --email test@example.com`
+- identity disable CLI: `cd apps/api; uv run --no-sync python -m mediflow.modules.identity.cli disable --email test@example.com`
+- stop dev processes: `powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1`
 - api types (verified in Docker): `cd D:\mediflow; docker run --rm -v "${PWD}:/work" -w /work/apps/api python:3.14.11-slim sh -lc "pip install --quiet uv==0.14.0 && UV_PROJECT_ENVIRONMENT=/tmp/api-venv uv sync --dev --python python3 --python-preference only-system --frozen && /tmp/api-venv/bin/python -m mypy"`
 - web lint: `cd apps/web; pnpm lint`
 - web typecheck: `cd apps/web; pnpm typecheck`
@@ -104,10 +120,11 @@
 |---|---|---|
 | Medium | uv-managed Python 3.14.11 is blocked by Windows Application Control on this machine (`os error 4551`); use system Python 3.14.11 with `UV_PYTHON_PREFERENCE=only-system`. | P0.1 |
 | Medium | Local `mypy` is blocked by Windows Application Control; run mypy in Docker (`python:3.14.11-slim`, `UV_PROJECT_ENVIRONMENT=/tmp/api-venv`). | P0.1 |
+| Medium | `pytest.exe` and `alembic.exe` are blocked by Windows Application Control; use `uv run --no-sync python -m pytest` and `uv run --no-sync python -m alembic`. | P0.3 |
 | Low | ESLint 10 peer warnings from `eslint-config-next@16.5.3` plugins (declare support up to eslint 9) but `pnpm lint` runs clean; kept per instruction. | P0.1 |
 | Medium | grants give full write access to any table not named audit_*; review append-only tables in P0.5 | P0.5 |
 
 ## Last session
-- Done: P0.1 gate ticked. P0.2 added core errors, redacting structured logging, safe-500 request middleware, SQLAlchemy DB base, repeatable grants CLI, isolated `mediflow_test` integration harness, and SHA-pinned CI (`api`, `web`, `security`, `sbom`). Updated `memory.md` and `README.md` with `uv run` commands.
-- Verified how: local `ruff check`/`format --check`, `pytest -q` (38 passed), Docker mypy (`Success: no issues found in 26 source files`), gitleaks digest clean, `uv export` CycloneDX + `pip-audit==2.10.1`, `pnpm audit --audit-level=high`. CI green on `d26b657` (run 52113034815); red gate proven on temporary branch `p0.2-gate-check` with one intentionally failing unit test (run 52113471887), then branch deleted. Not merged.
-- Left unfinished: User review of P0.2 gate (phase unchecked); local `mypy` and `uvicorn.exe` blocked by Windows App Control (Docker mypy / `python -m uvicorn` documented).
+- Done: Fixed all 5 review findings on `p0.3-staff-identity` (re-invite of invited accounts + `ValueError` on active/disabled, `UTCDateTime6` TypeDecorator, `disable_account` consumes unused `auth_tokens`, `LocalEmailAdapter` only for `app_env == "local"`, 5-minute stale max-attempt outbox sweep). Removed `.replace(tzinfo=None)` from tests and added one strict test per finding in `tests/integration/test_identity_foundation.py`. No new migration, no new dependencies, not merged.
+- Verified how: `ruff check .` (All checks passed), `ruff format --check .` (40 files already formatted), `uv run --no-sync python -m pytest` (56 passed: 51 existing + 5 new), Docker mypy (`Success: no issues found in 37 source files`), `python -m alembic check` (`No new upgrade operations detected.`).
+- Left unfinished: P0.3 part B (HTTP endpoints/UI) not started; user reviews part A before merge. Dev worker/beat processes from the earlier session were left running with pre-fix code in memory (connect only to dev DB `mediflow`, never `mediflow_test`). Local `mypy`, `pytest.exe`, `alembic.exe` and `uvicorn.exe` blocked by Windows App Control (Docker mypy / `python -m` used).
