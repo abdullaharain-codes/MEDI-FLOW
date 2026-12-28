@@ -12,6 +12,9 @@ from mediflow.core.exception_handlers import register_exception_handlers
 from mediflow.core.health import check_mysql, check_redis
 from mediflow.core.logging import configure_logging
 from mediflow.core.request_id import RequestContextMiddleware
+from mediflow.modules.identity.passwords import HibpBreachChecker
+from mediflow.modules.identity.router import InviteNoStoreMiddleware
+from mediflow.modules.identity.router import router as identity_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -30,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = resolved_settings
         app.state.db_engine = engine
         app.state.redis = redis_client
+        app.state.breach_checker = HibpBreachChecker()
         try:
             yield
         finally:
@@ -38,7 +42,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title=resolved_settings.app_name, lifespan=lifespan)
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(InviteNoStoreMiddleware)
     register_exception_handlers(app)
+    app.include_router(identity_router, prefix="/api/v1")
 
     @app.get("/api/v1/health")
     def health() -> JSONResponse:

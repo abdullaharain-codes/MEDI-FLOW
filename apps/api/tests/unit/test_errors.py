@@ -15,6 +15,7 @@ from mediflow.core.errors import (
     NotFound,
     PermissionDenied,
     RateLimited,
+    ServiceUnavailable,
     SessionExpired,
     ShiftNotOpen,
     SlotTaken,
@@ -37,6 +38,7 @@ ERROR_CASES: list[tuple[type[DomainError], int, str]] = [
     (InsufficientStock, 422, "INSUFFICIENT_STOCK"),
     (InvalidTransition, 422, "INVALID_TRANSITION"),
     (RateLimited, 429, "RATE_LIMITED"),
+    (ServiceUnavailable, 503, "SERVICE_UNAVAILABLE"),
     (InternalError, 500, "INTERNAL_ERROR"),
 ]
 
