@@ -49,6 +49,10 @@ def create_celery_app(settings: Settings | None = None) -> Celery:
 
     @celery_app.task(name="mediflow.publish_outbox")  # type: ignore[untyped-decorator]
     def publish_outbox() -> dict[str, int]:
+        if resolved_settings.app_env != "local":
+            raise RuntimeError(
+                "Outbox publishing via LocalEmailAdapter is only allowed when app_env is 'local'"
+            )
         engine = create_db_engine(resolved_settings)
         crypto = Crypto.from_hex(resolved_settings.app_encryption_key)
         adapter = LocalEmailAdapter(DEFAULT_OUTBOX_DIR)

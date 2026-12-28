@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Engine, select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from mediflow.core.base import utc_now
@@ -19,6 +20,7 @@ from mediflow.modules.identity.models import OutboxEvent
 logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 5
+STALE_ATTEMPT_MINUTES = 5
 STAFF_INVITE_EVENT = "staff.invite"
 
 
@@ -115,14 +117,34 @@ def _finish(
         session.commit()
 
 
+def _expire_stale_max_attempts(engine: Engine, now: datetime) -> int:
+    """Fail max-attempt rows idle beyond the timeout before claiming and wipe their payload."""
+
+    cutoff = now - timedelta(minutes=STALE_ATTEMPT_MINUTES)
+    with Session(engine) as session:
+        result = session.execute(
+            update(OutboxEvent)
+            .where(
+                OutboxEvent.attempts >= MAX_ATTEMPTS,
+                OutboxEvent.published_at.is_(None),
+                OutboxEvent.failed_at.is_(None),
+                OutboxEvent.updated_at < cutoff,
+            )
+            .values(failed_at=now, encrypted_payload=None, updated_at=now)
+        )
+        assert isinstance(result, CursorResult)
+        session.commit()
+        return result.rowcount
+
+
 def publish_pending(
     engine: Engine, adapter: EmailAdapter, crypto: Crypto, *, batch_size: int = 50
 ) -> PublishReport:
-    """Send claimed events outside any DB transaction; retry up to MAX_ATTEMPTS."""
+    """Expire stuck max-attempt rows, then send claimed events outside any transaction."""
 
+    failed = _expire_stale_max_attempts(engine, utc_now())
     published = 0
     retried = 0
-    failed = 0
     for event in _claim_pending(engine, batch_size):
         try:
             payload = json.loads(crypto.decrypt(event.encrypted_payload))

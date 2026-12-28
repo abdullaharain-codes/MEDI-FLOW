@@ -3,7 +3,7 @@
 ## Now
 - Release / phase: R0 / P0.3 Staff identity (part A foundation only)
 - Status: in progress
-- Next action: User reviews P0.3 part A proof on `p0.3-staff-identity` (CI green, local dev worker/beat verified) and decides on merge. `.env` has exactly one 64-hex `APP_ENCRYPTION_KEY` and `APP_ORIGIN=http://localhost:3000`.
+- Next action: User reviews P0.3 part A proof plus 5 review-finding fixes on `p0.3-staff-identity` (CI green) and decides on merge. `.env` has exactly one 64-hex `APP_ENCRYPTION_KEY` and `APP_ORIGIN=http://localhost:3000`.
 
 ## Tracker
 - [x] P0.1 Setup
@@ -57,6 +57,9 @@
 | 2026-12-28 | `APP_ENCRYPTION_KEY` is required 64 hex chars (32 bytes) in `Settings`; `.env.example` keeps `change-me-encryption-key`; tests generate their own runtime key in `tests/conftest.py` | AES-256-GCM and HMAC-SHA256 need a validated key; CI green with placeholders and no real secret in git. |
 | 2026-12-28 | Raw tokens/links never stored: SHA-256 digests in `auth_tokens`/`sessions`, AES-GCM encrypted outbox payload written in caller's transaction, payload cleared after send or final failure | SRS security; beat publishes every 10s with `FOR UPDATE SKIP LOCKED` and max 5 attempts; logs redacted. |
 | 2026-12-28 | `Base.__table_args__` return type widened to accept constraint tuples or options dict | Allows `CheckConstraint` tuples on identity models while keeping `TABLE_OPTIONS` default. |
+| 2026-12-29 | `UTC_DATETIME_6` is `UTCDateTime6` (`TypeDecorator[datetime]`, `cache_ok=True`, MySQL `DATETIME(fsp=6)`): bind rejects naive (`ValueError`), converts to UTC and strips tzinfo; result returns aware UTC | Prevents naive/aware mismatch without a new migration (`alembic check` reports no changes). |
+| 2026-12-29 | `invite_staff` re-invites `invited` staff accounts on the same row (consumes unused invite tokens) and raises `ValueError` for active/disabled or non-staff; `disable_account` also consumes all unused `auth_tokens` | Review findings 1 and 3; prevents duplicate-email `IntegrityError` and stale token reuse. |
+| 2026-12-29 | Celery `publish_outbox` uses `LocalEmailAdapter` only when `app_env == "local"` and raises `RuntimeError` first otherwise; `publish_pending` marks max-attempt rows idle >5 min as failed and clears payload before claiming | Prevents silent file-only email delivery outside local and stuck rows lingering forever after worker crash on 5th attempt. |
 
 ## Map of the code
 | Area | Path | Notes |
@@ -117,11 +120,11 @@
 |---|---|---|
 | Medium | uv-managed Python 3.14.11 is blocked by Windows Application Control on this machine (`os error 4551`); use system Python 3.14.11 with `UV_PYTHON_PREFERENCE=only-system`. | P0.1 |
 | Medium | Local `mypy` is blocked by Windows Application Control; run mypy in Docker (`python:3.14.11-slim`, `UV_PROJECT_ENVIRONMENT=/tmp/api-venv`). | P0.1 |
-| Medium | `pytest.exe` is blocked by Windows Application Control; use `uv run --no-sync python -m pytest`. | P0.3 |
+| Medium | `pytest.exe` and `alembic.exe` are blocked by Windows Application Control; use `uv run --no-sync python -m pytest` and `uv run --no-sync python -m alembic`. | P0.3 |
 | Low | ESLint 10 peer warnings from `eslint-config-next@16.5.3` plugins (declare support up to eslint 9) but `pnpm lint` runs clean; kept per instruction. | P0.1 |
 | Medium | grants give full write access to any table not named audit_*; review append-only tables in P0.5 | P0.5 |
 
 ## Last session
-- Done: P0.3 part A (foundation only) on branch `p0.3-staff-identity` from `p0.2-ci-core`: identity models + single migration, ULID helper, Argon2id/SHA-256/AES-GCM/HMAC security primitives, `EmailAdapter` + local outbox file adapter, transactional outbox with Celery beat task and redacting worker/beat logs, `invite`/`disable` CLI, `dev.ps1`/`stop.ps1` worker+beat support, unit/integration tests, `.env.example` and `.gitignore` updates. Committed as `5074626` and pushed; not merged.
-- Verified how: `ruff check .` (All checks passed), `ruff format --check .` (40 files already formatted), `uv run --no-sync python -m pytest -q` (51 passed), Docker mypy (`Success: no issues found in 37 source files`), CI green on `5074626` (run 52264152860; all 4 jobs success). `stop.ps1` then `dev.ps1` left API/web/worker/beat running; `invite --email test@example.com` produced a JSON file in `apps/api/.outbox/` after 2.9s; worker/beat logs showed 0 tracebacks, 0 tokens, 0 emails. Note: memory-only commit `6cceead` (run 52264961604) hit a transient CI failure in `Copy .env and start MySQL and Redis`; code was unchanged.
-- Left unfinished: P0.3 part B (HTTP endpoints/UI) not started; user reviews part A before merge. Local `mypy`, `pytest.exe` and `uvicorn.exe` blocked by Windows App Control (Docker mypy / `python -m` documented).
+- Done: Fixed all 5 review findings on `p0.3-staff-identity` (re-invite of invited accounts + `ValueError` on active/disabled, `UTCDateTime6` TypeDecorator, `disable_account` consumes unused `auth_tokens`, `LocalEmailAdapter` only for `app_env == "local"`, 5-minute stale max-attempt outbox sweep). Removed `.replace(tzinfo=None)` from tests and added one strict test per finding in `tests/integration/test_identity_foundation.py`. No new migration, no new dependencies, not merged.
+- Verified how: `ruff check .` (All checks passed), `ruff format --check .` (40 files already formatted), `uv run --no-sync python -m pytest` (56 passed: 51 existing + 5 new), Docker mypy (`Success: no issues found in 37 source files`), `python -m alembic check` (`No new upgrade operations detected.`).
+- Left unfinished: P0.3 part B (HTTP endpoints/UI) not started; user reviews part A before merge. Dev worker/beat processes from the earlier session were left running with pre-fix code in memory (connect only to dev DB `mediflow`, never `mediflow_test`). Local `mypy`, `pytest.exe`, `alembic.exe` and `uvicorn.exe` blocked by Windows App Control (Docker mypy / `python -m` used).

@@ -42,23 +42,44 @@ class IdentityService:
         self._now = now
 
     def invite_staff(self, email: str) -> InviteResult:
-        """Create an invited staff account and queue a 48h single-use invite email."""
+        """Invite a staff account; re-inviting an invited account replaces its invite tokens."""
 
         normalized = email.strip().lower()
         if not _EMAIL_RE.fullmatch(normalized) or len(normalized) > 255:
             raise ValueError("A valid email address is required")
 
         now = self._now()
-        account = Account(
-            type="staff",
-            public_id=new_ulid(),
-            email=normalized,
-            status="invited",
-            created_at=now,
-            updated_at=now,
-        )
-        self._session.add(account)
-        self._session.flush()
+        account = self._session.scalar(select(Account).where(Account.email == normalized))
+        if account is not None:
+            if account.type != "staff":
+                raise ValueError(
+                    f"Cannot invite staff: email belongs to an account of type '{account.type}'"
+                )
+            if account.status != "invited":
+                raise ValueError(
+                    "Cannot invite staff: account with this email "
+                    f"already has status '{account.status}'"
+                )
+            unused_invites = self._session.scalars(
+                select(AuthToken).where(
+                    AuthToken.account_id == account.id,
+                    AuthToken.purpose == "invite",
+                    AuthToken.used_at.is_(None),
+                )
+            ).all()
+            for token in unused_invites:
+                token.used_at = now
+        else:
+            account = Account(
+                type="staff",
+                public_id=new_ulid(),
+                email=normalized,
+                status="invited",
+                created_at=now,
+                updated_at=now,
+            )
+            self._session.add(account)
+            self._session.flush()
 
         raw_token = new_random_token()
         expires_at = now + timedelta(hours=INVITE_TTL_HOURS)
@@ -85,7 +106,7 @@ class IdentityService:
         return InviteResult(public_id=account.public_id, expires_at=expires_at)
 
     def disable_account(self, email: str) -> int:
-        """Disable an account and revoke all of its active sessions."""
+        """Disable an account, revoke active sessions, and consume unused auth tokens."""
 
         normalized = email.strip().lower()
         account = self._session.scalar(select(Account).where(Account.email == normalized))
@@ -103,4 +124,9 @@ class IdentityService:
         for session in active_sessions:
             session.revoked_at = now
             session.updated_at = now
+        unused_tokens = self._session.scalars(
+            select(AuthToken).where(AuthToken.account_id == account.id, AuthToken.used_at.is_(None))
+        ).all()
+        for token in unused_tokens:
+            token.used_at = now
         return len(active_sessions)

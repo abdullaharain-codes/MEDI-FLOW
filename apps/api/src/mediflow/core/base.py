@@ -5,13 +5,42 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, Integer, MetaData, Numeric, String
+from sqlalchemy import BigInteger, DateTime, Integer, MetaData, Numeric, String, TypeDecorator
 from sqlalchemy.dialects import mysql
+from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
+from sqlalchemy.types import TypeEngine
+
+
+class UTCDateTime6(TypeDecorator[datetime]):
+    """DATETIME(6) persisted as naive UTC, read back as aware UTC; naive writes rejected."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[datetime]:
+        if dialect.name == "mysql":
+            return dialect.type_descriptor(mysql.DATETIME(fsp=6))
+        return dialect.type_descriptor(DateTime(timezone=True))
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:
+            raise ValueError("Naive datetime is not allowed; use a timezone-aware datetime")
+        return value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is not None and value.tzinfo.utcoffset(value) is not None:
+            return value.astimezone(UTC)
+        return value.replace(tzinfo=UTC)
+
 
 # MySQL-specific physical types, with portable SQLAlchemy types as the generic fallback.
 BIGINT_UNSIGNED = BigInteger().with_variant(mysql.BIGINT(unsigned=True), "mysql")
-UTC_DATETIME_6 = DateTime(timezone=True).with_variant(mysql.DATETIME(fsp=6, timezone=True), "mysql")
+UTC_DATETIME_6 = UTCDateTime6()
 PUBLIC_ID_TYPE = String(26).with_variant(mysql.CHAR(26), "mysql")
 MONEY_TYPE = Numeric(12, 2).with_variant(mysql.DECIMAL(12, 2), "mysql")
 QUANTITY_TYPE = Numeric(12, 3).with_variant(mysql.DECIMAL(12, 3), "mysql")
