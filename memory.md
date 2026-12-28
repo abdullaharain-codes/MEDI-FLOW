@@ -1,9 +1,9 @@
 # MediFlow Memory
 
 ## Now
-- Release / phase: R0 / P0.3 Staff identity (part A merged via PR #2 `81326b6`; part B1 invite accept/verify API on `p0.3b-auth-api`)
-- Status: in progress
-- Next action: User reviews P0.3 part B1 on `p0.3b-auth-api` (IAM-01/IAM-02 invite accept + TOTP verify endpoints; CI checked on pushed commit) and decides on merge / remaining P0.3 part B scope.
+- Release / phase: R0 / P0.3 Staff identity (part A merged PR #2 `81326b6`; part B1 merged PR #3 `39d1169`; part B2 sign-in/sessions on `p0.3c-sign-in`)
+- Status: in review (B2 review fixes applied and pushed on `p0.3c-sign-in`, not merged)
+- Next action: User reviews updated `p0.3c-sign-in` (B2 + review fixes + `requirements.md` Q-08 commit) and decides on merge / remaining P0.3 scope (e.g. password reset).
 
 ## Tracker
 - [x] P0.1 Setup
@@ -60,10 +60,14 @@
 | 2026-12-29 | `UTC_DATETIME_6` is `UTCDateTime6` (`TypeDecorator[datetime]`, `cache_ok=True`, MySQL `DATETIME(fsp=6)`): bind rejects naive (`ValueError`), converts to UTC and strips tzinfo; result returns aware UTC | Prevents naive/aware mismatch without a new migration (`alembic check` reports no changes). |
 | 2026-12-29 | `invite_staff` re-invites `invited` staff accounts on the same row (consumes unused invite tokens) and raises `ValueError` for active/disabled or non-staff; `disable_account` also consumes all unused `auth_tokens` | Review findings 1 and 3; prevents duplicate-email `IntegrityError` and stale token reuse. |
 | 2026-12-29 | Celery `publish_outbox` uses `LocalEmailAdapter` only when `app_env == "local"` and raises `RuntimeError` first otherwise; `publish_pending` marks max-attempt rows idle >5 min as failed and clears payload before claiming | Prevents silent file-only email delivery outside local and stuck rows lingering forever after worker crash on 5th attempt. |
-| 2026-12-29 | B1 HIBP outage returns 503 `SERVICE_UNAVAILABLE` (new `ServiceUnavailable` DomainError) per explicit B1 task spec, overriding `requirements.md` Q-08 "local list if it is down" | User B1 instruction; no local breached-password list invented. Flagged in task report for Q-08 decision. |
+| 2026-12-29 | B1 HIBP outage returns 503 `SERVICE_UNAVAILABLE` (no local fallback list); Q-08 in `requirements.md` updated to match and committed separately ("Record Q-08 decision") | User B1 instruction and B2 review-fix commit instruction. |
 | 2026-12-29 | B1 password length, HIBP breach check and Argon2id hash run before any SQL; token row then locked `FOR UPDATE` and re-validated, router alone commits | `architecture.md` rule 4 (no network call inside DB transaction); services never commit. |
 | 2026-12-29 | `/accept` deletes and replaces unconfirmed `MfaDevice` rows with AES-GCM-encrypted pyotp secret (AAD `mfa:{account.id}`), leaves `used_at` NULL; `/verify` uses `pyotp.TOTP.verify_and_get_timecode(..., valid_window=1)` for exact `last_used_step` | Deterministic single unconfirmed enrolment; constant-time TOTP match; exact step stored. |
 | 2026-12-29 | B1 guards: exact `Origin == settings.app_origin` -> 403; Redis fixed-window `INCR` + `EXPIRE NX` 900s, 10/15 min per IP per endpoint (`mediflow:rate_limit:invite_{accept,verify}:{ip}`) -> 429; `InviteNoStoreMiddleware` sets `Cache-Control: no-store` on all invite responses; `BreachChecker` ABC (`HibpBreachChecker`, stdlib urllib, 5s timeout) via FastAPI dependency | SEC-07, `Cache-Control: no-store`, uniform errors, testable without network. |
+| 2026-12-29 | B2 `InvalidCredentials` (401, constant message); active staff account `FOR UPDATE`; failed_count/lock/outbox committed by router on `InvalidCredentials` before re-raise; 5th failure locks 15m + enqueues `staff.lockout_alert`; attempts during lock get 429 `RATE_LIMITED` with `fields.retry_at` | User B2 spec; failure counters must persist despite 401; one alert per lock period. |
+| 2026-12-29 | B2 unknown AND ineligible (status != active or type != staff) emails share `_handle_unknown_account`: Redis hash `mediflow:sign_in:unknown_lockout:{sha256(email)}`, atomic `HINCRBY` (`failed_count`), `EXPIRE` 30 days refreshed each failure, 15-min `locked_until` at count 5; expired lock `DELETE` + recount from 1; exactly one dummy Argon2 verify per non-locked try; no DB row changes/outbox | B2 review fix 2-3; DB `failed_count` never expires so Redis TTL must be 30d, not 15m. |
+| 2026-12-29 | B2 sessions: SHA-256 token hash in `sessions`, 12h absolute + 15m idle (`last_seen_at` touched and committed by `get_current_session` dependency); CSRF = HMAC-SHA256(raw token, key=HMAC(APP_ENCRYPTION_KEY, `mediflow-session-csrf-key-v1`)); reusable `require_csrf` dependency (Origin + `compare_digest` on UTF-8 bytes so non-ASCII -> 403 not 500); `AuthNoStoreMiddleware` on all `/api/v1/auth`; `SignInRequest` `max_length` email 254, password 256, code 6, recovery_code 64 | IAM-05, SEC-04, SEC-07; `compare_digest(str, str)` raises TypeError on non-ASCII. |
+| 2026-12-29 | `scripts/dev.ps1` starts uvicorn with `--no-proxy-headers` so client `X-Forwarded-For` cannot change `request.client.host` (dev shares `127.0.0.1` bucket); `architecture.md` §7 records that production reverse proxy must OVERWRITE `X-Forwarded-For` and uvicorn must use `--forwarded-allow-ips=<proxy-ip>` | B2 review fix 1; verified manually: 3 different XFFs via `localhost:3000` produced only `mediflow:rate_limit:sign_in:127.0.0.1` = 3. |
 
 ## Map of the code
 | Area | Path | Notes |
@@ -72,13 +76,14 @@
 | API settings | `apps/api/src/mediflow/core/config.py` | Env-validated settings (no real defaults for secrets). |
 | API DB | `apps/api/src/mediflow/core/db.py` | SQLAlchemy sync engine (PyMySQL). |
 | API health checks | `apps/api/src/mediflow/core/health.py` | MySQL `SELECT 1` + Redis `PING`; logs exception class name only. |
-| Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, waits for compose `mysql redis`, runs `alembic upgrade head` + `mediflow.core.grants`, then starts API (`--factory mediflow.main:create_app`) + web (`pnpm.cmd`); calls `Stop-Dev` on any failure. |
+| Dev launcher | `scripts/dev.ps1` | Loads `.env`, guards ports/Redis config, waits for compose `mysql redis`, runs `alembic upgrade head` + `mediflow.core.grants`, then starts API (`--factory mediflow.main:create_app --reload --no-proxy-headers`) + web (`pnpm.cmd`); calls `Stop-Dev` on any failure. |
 | Dev stopper | `scripts/stop.ps1` | Stops only MediFlow-owned API/web/Celery worker/beat process trees; never local Redis or MySQL 8.0. |
 | Security primitives | `apps/api/src/mediflow/core/security.py` | Argon2id password hashing, SHA-256 token digests, AES-256-GCM encryption, domain-separated HMAC-SHA256 recovery codes. |
 | ULID and email | `apps/api/src/mediflow/core/ulid.py`, `core/email.py` | Dependency-free Crockford ULID; `EmailAdapter` interface + `LocalEmailAdapter` writing JSON to `apps/api/.outbox/` (gitignored). |
 | Identity models | `apps/api/src/mediflow/modules/identity/models.py` | `accounts`, `mfa_devices`, `recovery_codes`, `sessions`, `auth_tokens`, `outbox_events`; single Alembic migration `e97ac25de1f6_identity_foundation.py`. |
 | Identity rules | `apps/api/src/mediflow/modules/identity/service.py`, `outbox.py`, `cli.py` | 48h single-use invite, disable + revoke sessions, transactional outbox publisher, `invite`/`disable` CLI. |
-| Invite onboarding API | `apps/api/src/mediflow/modules/identity/router.py`, `onboarding.py`, `schemas.py`, `passwords.py` | `POST /api/v1/auth/invite/accept` and `/verify` (IAM-01, IAM-02); HIBP `BreachChecker`; `OnboardingService` never commits. |
+| Invite onboarding API | `apps/api/src/mediflow/modules/identity/router.py`, `onboarding.py`, `schemas.py`, `passwords.py` | `POST /api/v1/auth/invite/accept` and `/verify` (IAM-01, IAM-02); HIBP `BreachChecker`; `OnboardingService` never commits; `AuthNoStoreMiddleware` covers `/api/v1/auth`. |
+| Staff sign-in and sessions | `apps/api/src/mediflow/modules/identity/auth.py`, `sessions.py`, `dependencies.py` | `POST /auth/sign-in`, `GET /auth/me`, `POST /auth/sign-out` (uses `require_csrf`); `AuthService`, `SessionService` never commit; reusable `get_current_session` commits `last_seen_at` (IAM-02, IAM-04, IAM-05). |
 | Celery worker/beat | `apps/api/src/mediflow/worker.py`, `celery_app.py` | `mediflow.publish_outbox` beat every 10s; redacted JSON logs on `celery*` loggers; `--pool=solo`. |
 | Identity tests | `apps/api/tests/unit/test_security.py`, `tests/integration/test_identity_foundation.py` | Settings key validation, ULID, crypto, redacting logs, migration up/down/up, unique email + MySQL 3819 check, no raw token in DB, outbox send/retry, disable revokes sessions. |
 | Worker stub | `apps/api/src/mediflow/celery_app.py`, `worker.py` | `celery_app = create_celery_app()` entrypoint (`celery -A mediflow.celery_app.celery_app worker --pool=solo` / `beat`); broker/backend from env. |
@@ -99,9 +104,9 @@
 - start everything: `powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1` (loads `.env`, guards ports 8000/3000 and `REDIS_URL`, starts compose + API + web)
 - start infra only: `docker compose --env-file .env up -d`
 - api deps: `cd apps/api; $env:UV_PYTHON_PREFERENCE = "only-system"; uv sync --frozen --dev` (system Python 3.14.11, not uv-managed)
-- api migrate: `cd apps/api; uv run --no-sync alembic upgrade head`
+- api migrate: `cd apps/api; uv run --no-sync python -m alembic upgrade head` (`.exe` blocked by App Control on this PC, which makes stock `scripts/dev.ps1` stop at its alembic line)
 - api grants: `cd apps/api; uv run --no-sync python -m mediflow.core.grants`
-- api dev: `cd apps/api; uv run --no-sync uvicorn --factory mediflow.main:create_app --reload --host 127.0.0.1 --port 8000`
+- api dev: `cd apps/api; uv run --no-sync python -m uvicorn --factory mediflow.main:create_app --reload --no-proxy-headers --host 127.0.0.1 --port 8000`
 - worker: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app worker --pool=solo --loglevel=INFO`
 - scheduler: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app beat --loglevel=INFO`
 - web deps: `cd apps/web; pnpm install`
@@ -130,6 +135,6 @@
 | Medium | grants give full write access to any table not named audit_*; review append-only tables in P0.5 | P0.5 |
 
 ## Last session
-- Done: Implemented P0.3 part B1 staff invite accept/verify API on `p0.3b-auth-api` (branched from `origin/main` `81326b6` containing `7cdb498`). Added `router.py`, `onboarding.py`, `schemas.py`, `passwords.py`, `ServiceUnavailable` in `core/errors.py`, registration + `InviteNoStoreMiddleware` in `main.py`, and 39 new tests (29 integration, 9 HIBP unit + 1 `test_errors.py` case). No migration, no new dependencies, not merged.
-- Verified how: `ruff check .` (All checks passed), `ruff format --check .` (46 files already formatted), `python -m pytest` (95 passed: 45 unit, 50 integration), `-m unit` (45 passed) and `-m integration` (50 passed), Docker mypy (`Success: no issues found in 43 source files`), `python -m alembic check` (`No new upgrade operations detected.`).
-- Left unfinished: No sign-in, session, CSRF, lockout or password-reset endpoints; no UI; no audit events (P0.5); no local breached-password fallback list (Q-08 conflict flagged). Live HIBP network never called in tests (all mocked). Dev worker/beat processes from earlier sessions still run pre-B1 code against dev DB `mediflow` only. Local `mypy`/`pytest.exe`/`alembic.exe` blocked by Windows App Control.
+- Done: Fixed B2 review findings (5 items) on `p0.3c-sign-in`: `scripts/dev.ps1` `--no-proxy-headers` + `architecture.md` prod XFF rule; `auth.py` unified unknown/ineligible path with `HINCRBY`, 30-day TTL and expired-lock reset; `dependencies.py` `require_csrf` (UTF-8 bytes `compare_digest`) used by sign-out; `SignInRequest` max lengths. Tests added in `test_staff_sign_in.py`. `requirements.md` Q-08 committed separately ("Record Q-08 decision").
+- Verified how: `ruff check .` (All checks passed), `ruff format --check .` (50 files already formatted), `python -m pytest -q` (118 passed: 46 unit, 72 integration), Docker mypy (`Success: no issues found in 47 source files`). Manual `stop.ps1` (exit 0) then `dev.ps1` (aborted at line 112 because App Control blocks `alembic.exe`); ran identical remaining `dev.ps1` steps with `python -m alembic upgrade head` -> ready=True. 3 sign-in POSTs via `http://localhost:3000` with distinct XFF values all returned 401 `INVALID_CREDENTIALS` and produced exactly one Redis key `mediflow:rate_limit:sign_in:127.0.0.1` = `'3'` (TTL 900; probe keys cleaned up).
+- Left unfinished: No password reset or UI; no sign-in audit log events (P0.5); `get_current_session` touches `last_seen_at` on every authenticated call (background polling would extend idle unless excluded later). Dev stack left running via `dev.ps1` config (`--no-proxy-headers`), with fresh worker/beat.
