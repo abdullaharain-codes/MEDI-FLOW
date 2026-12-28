@@ -22,7 +22,7 @@ The SRS does not fully define these. The stated default is used unless you chang
 | Q-05 | How an automatic cancellation refund is approved | System creates the credit note and refund request; paying money out still needs the approval in SRS 3 | P1.9 |
 | Q-06 | Doctor "treated in the last 30 days" | A completed appointment or signed note by that doctor in that period | P2.1 |
 | Q-07 | "Appointment with that doctor today" | Today in Asia/Karachi; excludes Cancelled, Expired and No-show | P2.1 |
-| Q-08 | Breached password check (IAM-01) | Pwned Passwords range API (only a hash prefix is sent); local list if it is down | P0.3 |
+| Q-08 | Breached password check (IAM-01) | Pwned Passwords range API (only a hash prefix is sent). If it is down, the password is refused with 503 `SERVICE_UNAVAILABLE`; no local list. Decided 29 Dec 2026; revisit at final manual testing | P0.3 |
 
 ## 3. Roles, permissions and authorization
 
