@@ -29,7 +29,8 @@ from mediflow.modules.identity.sessions import SessionService, compute_csrf_toke
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
 LOCKOUT_DURATION = timedelta(minutes=LOCKOUT_MINUTES)
-LOCKOUT_TTL_SECONDS = int(LOCKOUT_DURATION.total_seconds())
+# 30 days (refreshed per failure) so Redis counters never decay faster than DB counters.
+UNKNOWN_COUNTER_TTL_SECONDS: Final = 30 * 24 * 60 * 60
 
 _TOTP_CODE_RE = re.compile(r"[0-9]{6}")
 _UNKNOWN_KEY_PREFIX = "mediflow:sign_in:unknown_lockout"
@@ -80,41 +81,30 @@ class AuthService:
         digest = hashlib.sha256(normalized_email.encode("utf-8")).hexdigest()
         return f"{_UNKNOWN_KEY_PREFIX}:{digest}"
 
-    def _read_unknown(self, key: str, now: datetime) -> tuple[int, datetime | None]:
-        data = {str(k): str(v) for k, v in self._redis.hgetall(key).items()}
-        failed_count = int(data.get("failed_count", "0") or "0")
-        locked_raw = data.get("locked_until", "")
-        locked_until = datetime.fromisoformat(locked_raw) if locked_raw else None
-        if locked_until is not None and locked_until <= now:
-            # Expired lock starts a fresh failure window, matching DB accounts.
-            return 0, None
-        return failed_count, locked_until
-
     def _handle_unknown_account(
         self, normalized_email: str, password: str, now: datetime
     ) -> NoReturn:
-        """Mirror account lockout for unknown emails without revealing existence."""
+        """Shared Redis lockout path for unknown and ineligible (non-active/non-staff) emails."""
 
         key = self._unknown_key(normalized_email)
-        count, locked_until = self._read_unknown(key, now)
+        locked_raw = self._redis.hget(key, "locked_until")
+        locked_until = datetime.fromisoformat(str(locked_raw)) if locked_raw else None
         if locked_until is not None and locked_until > now:
             raise _locked_error(locked_until)
 
-        # Unknown emails always run exactly one Argon2id verification.
-        verify_password(password, _DUMMY_PASSWORD_HASH)
-
-        count += 1
-        next_lock = now + LOCKOUT_DURATION if count >= MAX_FAILED_ATTEMPTS else None
+        # Atomic HINCRBY; an expired 15-min lock deletes the hash first so count resets to 1.
         pipe = self._redis.pipeline(transaction=True)
-        pipe.hset(
-            key,
-            mapping={
-                "failed_count": str(count),
-                "locked_until": _iso_z(next_lock) if next_lock is not None else "",
-            },
-        )
-        pipe.expire(key, LOCKOUT_TTL_SECONDS)
-        pipe.execute()
+        if locked_until is not None:
+            pipe.delete(key)
+        pipe.hincrby(key, "failed_count", 1)
+        pipe.expire(key, UNKNOWN_COUNTER_TTL_SECONDS)
+        results = pipe.execute()
+        count = int(results[-2])  # hincrby is second-to-last in both pipelines
+
+        # Unknown and ineligible accounts always run exactly one dummy Argon2id verify.
+        verify_password(password, _DUMMY_PASSWORD_HASH)
+        if count >= MAX_FAILED_ATTEMPTS:
+            self._redis.hset(key, "locked_until", _iso_z(now + LOCKOUT_DURATION))
         raise InvalidCredentials()
 
     def _record_known_failure(self, account: Account, now: datetime) -> None:
@@ -194,7 +184,7 @@ class AuthService:
         account = self._session.scalar(
             select(Account).where(Account.email == normalized_email).with_for_update()
         )
-        if account is None:
+        if account is None or account.status != "active" or account.type != "staff":
             self._handle_unknown_account(normalized_email, password, now)
 
         if account.locked_until is not None and account.locked_until > now:
@@ -209,9 +199,8 @@ class AuthService:
             verify_password(password, _DUMMY_PASSWORD_HASH)
             password_ok = False
 
-        if account.status != "active" or account.type != "staff" or not password_ok:
-            if account.status == "active" and account.type == "staff":
-                self._record_known_failure(account, now)
+        if not password_ok:
+            self._record_known_failure(account, now)
             self._session.flush()
             raise InvalidCredentials()
 

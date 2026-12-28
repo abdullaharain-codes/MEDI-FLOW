@@ -213,6 +213,7 @@ Critical mechanics:
 - TLS 1.2+, HSTS, CSP and standard security headers.
 - MFA secrets and CNIC encrypted (AES-GCM) with a managed key; keyed HMAC for search.
 - Rate limits on sign-in, OTP, booking, upload, search, export.
+- Proxy headers: local `scripts/dev.ps1` runs uvicorn with `--no-proxy-headers` so client `X-Forwarded-For` cannot change `request.client.host` (dev rate limits share `127.0.0.1`). In production the reverse proxy must **OVERWRITE** `X-Forwarded-For` (never pass client-supplied values through), and uvicorn trusts only that proxy's IP (`--forwarded-allow-ips=<proxy-ip>`).
 - Structured logs with request ID, account, branch, status, duration. **No patient data.**
 - Audit is separate from logs: append-only, with a daily hash chain checkpoint.
 - Secrets: `.env` locally (ignored by Git); a secret manager in staging and production.

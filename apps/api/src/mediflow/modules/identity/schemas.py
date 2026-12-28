@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class InviteAcceptRequest(BaseModel):
@@ -31,10 +31,10 @@ class InviteVerifyResponse(BaseModel):
 class SignInRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    email: str
-    password: str
-    code: str | None = None
-    recovery_code: str | None = None
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=256)
+    code: str | None = Field(default=None, max_length=6)
+    recovery_code: str | None = Field(default=None, max_length=64)
 
     @model_validator(mode="after")
     def _exactly_one_second_factor(self) -> SignInRequest:

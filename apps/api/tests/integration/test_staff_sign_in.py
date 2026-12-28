@@ -196,7 +196,10 @@ def test_sign_in_success_totp_and_recovery_and_me(
 
 @pytest.mark.parametrize(
     "case",
-    "wrong_password wrong_totp wrong_recovery invited disabled patient both neither extra".split(),
+    (
+        "wrong_password wrong_totp wrong_recovery invited disabled patient "
+        "both neither extra long_email long_password long_code long_recovery max_boundary"
+    ).split(),
 )
 def test_wrong_credentials_and_schema_table(
     client: TestClient, db_engine: Engine, crypto: Crypto, case: str
@@ -213,9 +216,18 @@ def test_wrong_credentials_and_schema_table(
         "both": {"code": good, "recovery": seeded.recovery},
         "neither": {},
         "extra": {"code": good, "extra_fields": {"extra": "echo-me-not"}},
+        "long_email": {"code": good, "extra_fields": {"email": "a" * 255}},
+        "long_password": {"password": "P" * 257, "code": good},
+        "long_code": {"code": "1" * 7},
+        "long_recovery": {"recovery": "A" * 65},
+        "max_boundary": {
+            "code": "123456",
+            "password": "P" * 256,
+            "extra_fields": {"email": "a" * 241 + "@example.test"},
+        },
     }
     response = _sign_in(client, seeded.email, **payloads.get(case, {"code": good}))
-    is_422 = case in ("both", "neither", "extra")
+    is_422 = case.startswith("long_") or case in ("both", "neither", "extra")
     body = _assert_error(response, 422 if is_422 else 401, VF if is_422 else IC)
     assert body["message"] == (ValidationFailed.message if is_422 else InvalidCredentials.message)
     assert _PASSWORD not in response.text and "echo-me-not" not in response.text
@@ -290,9 +302,75 @@ def test_unknown_email_argon2_parity_and_redis_lockout(
     digest = hashlib.sha256(unknown.encode("utf-8")).hexdigest()
     keys = list(redis_client.scan_iter("mediflow:sign_in:unknown_lockout:*"))
     assert len(keys) == 1 and keys[0].endswith(digest) and "ghost-user" not in keys[0]
+    key = f"mediflow:sign_in:unknown_lockout:{digest}"
+    assert redis_client.ttl(key) > 15 * 60  # 30-day TTL, never decays before DB counter
 
     body = _assert_error(_sign_in(client, unknown, code="123456"), 429, RL)
     assert body["fields"] and "retry_at" in body["fields"] and len(calls) == MAX_FAILED_ATTEMPTS
+
+    # Expired 15-min lock resets the counter (next failure is 401 with failed_count == 1).
+    redis_client.hset(key, "locked_until", (utc_now() - timedelta(minutes=1)).isoformat())
+    _assert_error(_sign_in(client, unknown, password=wrong_pw, code="123456"), 401, IC)
+    assert redis_client.hget(key, "failed_count") == "1" and redis_client.ttl(key) > 15 * 60
+
+
+def test_ineligible_accounts_match_unknown_email_lockout(
+    client: TestClient,
+    db_engine: Engine,
+    crypto: Crypto,
+    redis_client: Redis,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    def spy_verify(password: str, password_hash: str) -> bool:
+        calls.append(password_hash)
+        return verify_password(password, password_hash)
+
+    monkeypatch.setattr("mediflow.modules.identity.auth.verify_password", spy_verify)
+    invited = _seed(db_engine, crypto, status="invited")
+    disabled = _seed(db_engine, crypto, status="disabled")
+    patient = _seed(db_engine, crypto, status="active", kind="patient")
+    emails = [
+        e for e in ("unknown-lock@example.test", invited.email, disabled.email, patient.email)
+    ]
+
+    def shape(body: dict[str, Any]) -> dict[str, Any]:
+        return {
+            k: sorted(v) if k == "fields" and isinstance(v, dict) else v
+            for k, v in body.items()
+            if k != "request_id"
+        }
+
+    reference_401: dict[str, Any] | None = None
+    reference_429: dict[str, Any] | None = None
+    for idx, email in enumerate(emails):
+        # Correct password for seeded accounts proves status/type path ignores password hash.
+        bodies_401 = [
+            _assert_error(_sign_in(client, email, code="123456"), 401, IC)
+            for _ in range(MAX_FAILED_ATTEMPTS)
+        ]
+        for b in bodies_401:
+            assert b["message"] == InvalidCredentials.message
+        body_429 = _assert_error(_sign_in(client, email, code="123456"), 429, RL)
+        assert body_429["message"] == RateLimited.message
+
+        if idx == 0:
+            reference_401, reference_429 = shape(bodies_401[0]), shape(body_429)
+        else:
+            assert all(shape(b) == reference_401 for b in bodies_401)
+            assert shape(body_429) == reference_429
+
+    # 4 identities x 5 non-locked tries = 20 dummy Argon2 verifies (same dummy hash every time).
+    assert len(calls) == 4 * MAX_FAILED_ATTEMPTS and len(set(calls)) == 1
+    assert len(list(redis_client.scan_iter("mediflow:sign_in:unknown_lockout:*"))) == 4
+    with OrmSession(db_engine) as s:
+        for account_id in (invited.account_id, disabled.account_id, patient.account_id):
+            account = s.get(Account, account_id)
+            assert (
+                account is not None and account.failed_count == 0 and account.locked_until is None
+            )
+        assert s.scalar(select(func.count(OutboxEvent.id))) == 0  # no alert emails leaked
 
 
 def test_totp_replay_rejected_and_window_step_updates(
@@ -338,11 +416,14 @@ def test_sign_out_origin_csrf_revocation_and_cookie_clear(
     csrf = _sign_in(client, seeded.email, code=_code(seeded.totp)).json()["csrf_token"]
     raw_token = client.cookies.get(SESSION_COOKIE_NAME)
     assert raw_token
-    bad_headers: tuple[dict[str, str], ...] = (
+    bad_headers: tuple[dict[str, Any], ...] = (
         {"Origin": "https://evil.example", "X-CSRF-Token": csrf},
         {"Origin": "null", "X-CSRF-Token": csrf},
         {},
         {"X-CSRF-Token": "wrong"},
+        {"X-CSRF-Token": "é-non-ascii-token".encode()},  # non-ASCII -> 403, never 500
+        {"X-CSRF-Token": b"\xff\xfeinvalid"},
+        {"Origin": "https://é.example".encode(), "X-CSRF-Token": csrf.encode("utf-8")},
     )
     for headers in bad_headers:
         _assert_error(client.post(SIGN_OUT_URL, headers=headers), 403, "PERMISSION_DENIED")

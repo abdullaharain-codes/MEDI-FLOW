@@ -140,7 +140,7 @@ $apiDir = Join-Path $root 'apps/api'
 Write-Host 'Starting API (hot reload), web app (hot reload), Celery worker and beat...'
 try {
     $api = Start-Process -FilePath $uv `
-        -ArgumentList @('run', '--no-sync', 'python', '-m', 'uvicorn', '--factory', 'mediflow.main:create_app', '--reload', '--host', '127.0.0.1', '--port', '8000') `
+        -ArgumentList @('run', '--no-sync', 'python', '-m', 'uvicorn', '--factory', 'mediflow.main:create_app', '--reload', '--no-proxy-headers', '--host', '127.0.0.1', '--port', '8000') `
         -WorkingDirectory $apiDir `
         -RedirectStandardOutput $apiOut -RedirectStandardError $apiErr -WindowStyle Hidden -PassThru
     $startedPids += [int]$api.Id

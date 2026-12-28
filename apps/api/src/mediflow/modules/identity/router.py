@@ -7,7 +7,6 @@ per-IP rate limits). Business rules live in `auth.py`, `sessions.py`, `onboardin
 
 from __future__ import annotations
 
-import hmac
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -19,7 +18,11 @@ from mediflow.core.config import Settings
 from mediflow.core.errors import InvalidCredentials, PermissionDenied, RateLimited
 from mediflow.core.security import Crypto
 from mediflow.modules.identity.auth import AuthService
-from mediflow.modules.identity.dependencies import get_current_session, get_db_session
+from mediflow.modules.identity.dependencies import (
+    get_current_session,
+    get_db_session,
+    require_csrf,
+)
 from mediflow.modules.identity.onboarding import OnboardingService
 from mediflow.modules.identity.passwords import BreachChecker
 from mediflow.modules.identity.schemas import (
@@ -32,7 +35,6 @@ from mediflow.modules.identity.schemas import (
     SignInResponse,
 )
 from mediflow.modules.identity.sessions import (
-    CSRF_HEADER_NAME,
     SESSION_COOKIE_NAME,
     CurrentSession,
     SessionService,
@@ -46,6 +48,7 @@ __all__ = [
     "get_breach_checker",
     "get_current_session",
     "get_db_session",
+    "require_csrf",
     "router",
 ]
 
@@ -197,13 +200,8 @@ def sign_out(
     request: Request,
     response: Response,
     session: Annotated[Session, Depends(get_db_session)],
-    current: Annotated[CurrentSession, Depends(get_current_session)],
+    current: Annotated[CurrentSession, Depends(require_csrf)],
 ) -> dict[str, bool]:
-    _enforce_origin(request)
-    csrf_header = request.headers.get(CSRF_HEADER_NAME, "")
-    if not csrf_header or not hmac.compare_digest(csrf_header, current.csrf_token):
-        raise PermissionDenied()
-
     settings: Settings = request.app.state.settings
     try:
         SessionService(session, settings.app_encryption_key).revoke_session(current.session)
