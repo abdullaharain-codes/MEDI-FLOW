@@ -85,6 +85,12 @@ class RateLimited(DomainError):
     message = "Too many requests. Please wait and try again."
 
 
+class ServiceUnavailable(DomainError):
+    code = "SERVICE_UNAVAILABLE"
+    status_code = 503
+    message = "The service is temporarily unavailable. Please try again later."
+
+
 class HttpError(DomainError):
     """Fallback for HTTP errors that are not domain rules."""
 
