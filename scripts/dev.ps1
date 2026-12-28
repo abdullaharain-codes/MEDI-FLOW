@@ -1,4 +1,4 @@
-# Starts MediFlow local development infrastructure, API, and web app with one command.
+# Starts MediFlow local development infrastructure, API, web app, Celery worker and beat with one command.
 # Run from the repo root:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1
 # Or, if local scripts are allowed by your execution policy:
@@ -13,7 +13,7 @@ $startedPids = @()
 function Remove-StartedDevProcesses {
     if ($startedPids.Count -eq 0) { return }
 
-    # stop.ps1 removes the MediFlow-owned child trees (uvicorn reloader, Next.js, pnpm).
+    # stop.ps1 removes the MediFlow-owned child trees (uvicorn reloader, Next.js, pnpm, worker, beat).
     $stopScript = Join-Path $PSScriptRoot 'stop.ps1'
     if (Test-Path $stopScript) {
         powershell -NoProfile -ExecutionPolicy Bypass -File $stopScript | Out-Null
@@ -45,7 +45,7 @@ function Remove-StartedDevProcesses {
 
 function Stop-Dev([string]$Message) {
     if ($startedPids.Count -gt 0) {
-        [Console]::Error.WriteLine('Stopping API/web processes started by this script...')
+        [Console]::Error.WriteLine('Stopping MediFlow processes started by this script...')
         Remove-StartedDevProcesses
     }
     [Console]::Error.WriteLine($Message)
@@ -127,16 +127,21 @@ $apiOut = Join-Path $logDir 'api.log'
 $apiErr = Join-Path $logDir 'api.err.log'
 $webOut = Join-Path $logDir 'web.log'
 $webErr = Join-Path $logDir 'web.err.log'
+$workerOut = Join-Path $logDir 'worker.log'
+$workerErr = Join-Path $logDir 'worker.err.log'
+$beatOut = Join-Path $logDir 'beat.log'
+$beatErr = Join-Path $logDir 'beat.err.log'
 
 $uv = (Get-Command uv -ErrorAction Stop).Source
 # Start-Process cannot run pnpm.ps1; use the cmd shim so PowerShell's execution policy does not block it.
 $pnpm = (Get-Command pnpm.cmd -ErrorAction Stop).Source
+$apiDir = Join-Path $root 'apps/api'
 
-Write-Host 'Starting API (hot reload) and web app (hot reload)...'
+Write-Host 'Starting API (hot reload), web app (hot reload), Celery worker and beat...'
 try {
     $api = Start-Process -FilePath $uv `
         -ArgumentList @('run', '--no-sync', 'python', '-m', 'uvicorn', '--factory', 'mediflow.main:create_app', '--reload', '--host', '127.0.0.1', '--port', '8000') `
-        -WorkingDirectory (Join-Path $root 'apps/api') `
+        -WorkingDirectory $apiDir `
         -RedirectStandardOutput $apiOut -RedirectStandardError $apiErr -WindowStyle Hidden -PassThru
     $startedPids += [int]$api.Id
     $web = Start-Process -FilePath $pnpm `
@@ -144,15 +149,25 @@ try {
         -WorkingDirectory (Join-Path $root 'apps/web') `
         -RedirectStandardOutput $webOut -RedirectStandardError $webErr -WindowStyle Hidden -PassThru
     $startedPids += [int]$web.Id
+    $worker = Start-Process -FilePath $uv `
+        -ArgumentList @('run', '--no-sync', 'python', '-m', 'celery', '-A', 'mediflow.celery_app', 'worker', '--pool=solo', '--loglevel=INFO') `
+        -WorkingDirectory $apiDir `
+        -RedirectStandardOutput $workerOut -RedirectStandardError $workerErr -WindowStyle Hidden -PassThru
+    $startedPids += [int]$worker.Id
+    $beat = Start-Process -FilePath $uv `
+        -ArgumentList @('run', '--no-sync', 'python', '-m', 'celery', '-A', 'mediflow.celery_app', 'beat', '--loglevel=INFO') `
+        -WorkingDirectory $apiDir `
+        -RedirectStandardOutput $beatOut -RedirectStandardError $beatErr -WindowStyle Hidden -PassThru
+    $startedPids += [int]$beat.Id
 } catch {
-    Stop-Dev "Failed to start API/web: $($_.Exception.Message)"
+    Stop-Dev "Failed to start API/web/worker/beat: $($_.Exception.Message)"
 }
 
 $ready = $false
 for ($attempt = 0; $attempt -lt 60; $attempt++) {
     Start-Sleep -Seconds 1
-    if ($api.HasExited -or $web.HasExited) {
-        Stop-Dev "API or web process exited before becoming healthy. Check logs: $apiErr and $webErr"
+    if ($api.HasExited -or $web.HasExited -or $worker.HasExited -or $beat.HasExited) {
+        Stop-Dev "A MediFlow process exited before becoming healthy. Check logs: $apiErr, $webErr, $workerErr, $beatErr"
     }
     try {
         $apiHealth = Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/v1/health' -TimeoutSec 10
@@ -169,10 +184,12 @@ for ($attempt = 0; $attempt -lt 60; $attempt++) {
 
 Write-Host "API process PID: $($api.Id)  (logs: $apiOut, $apiErr)"
 Write-Host "Web process PID: $($web.Id)  (logs: $webOut, $webErr)"
+Write-Host "Worker process PID: $($worker.Id)  (logs: $workerOut, $workerErr)"
+Write-Host "Beat process PID: $($beat.Id)  (logs: $beatOut, $beatErr)"
 Write-Host 'API health: http://127.0.0.1:8000/api/v1/health'
 Write-Host 'Web health page: http://localhost:3000'
 
 if (-not $ready) {
-    Stop-Dev "API/web did not become healthy within 60s. Check logs: $apiErr and $webErr"
+    Stop-Dev "API/web did not become healthy within 60s. Check logs: $apiErr, $webErr, $workerErr, $beatErr"
 }
 Write-Host 'MediFlow dev environment is ready.'

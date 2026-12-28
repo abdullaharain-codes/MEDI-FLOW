@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import os
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from redis import Redis
 from sqlalchemy import text
@@ -19,9 +22,13 @@ from mediflow.core.db import (
     create_engine_from_url,
     derive_test_migrator_url,
 )
+from mediflow.core.email import LocalEmailAdapter
+from mediflow.core.grants import apply_grants
+from mediflow.core.security import Crypto
 from mediflow.main import create_app
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
+_API_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_local_env() -> None:
@@ -42,6 +49,10 @@ def _load_local_env() -> None:
 
 
 _load_local_env()
+
+# Tests never use .env's placeholder key; each run generates its own 32-byte key.
+_RUNTIME_ENCRYPTION_KEY = secrets.token_hex(32)
+os.environ["APP_ENCRYPTION_KEY"] = _RUNTIME_ENCRYPTION_KEY
 
 
 def _require(name: str) -> str:
@@ -84,6 +95,8 @@ def settings(test_database_url: str, test_migrator_url: str) -> Settings:
         database_url=test_database_url,
         migrator_database_url=test_migrator_url,
         redis_url=_require("REDIS_URL"),
+        app_encryption_key=_RUNTIME_ENCRYPTION_KEY,
+        app_origin=os.environ.get("APP_ORIGIN", "http://localhost:3000"),
     )
 
 
@@ -122,3 +135,46 @@ def redis_client(settings: Settings) -> Iterator[Redis]:
     client = Redis.from_url(settings.redis_url, decode_responses=True, socket_timeout=2)
     yield client
     client.close()
+
+
+@pytest.fixture(scope="session")
+def crypto(settings: Settings) -> Crypto:
+    return Crypto.from_hex(settings.app_encryption_key)
+
+
+@pytest.fixture
+def email_adapter(tmp_path: Path) -> LocalEmailAdapter:
+    return LocalEmailAdapter(tmp_path / ".outbox")
+
+
+def run_alembic(direction: str, target: str, migrator_url: str) -> None:
+    """Run an Alembic upgrade or downgrade against mediflow_test only."""
+
+    if make_url(migrator_url).database != TEST_DATABASE_NAME:
+        pytest.fail("Refusing Alembic command against a database other than mediflow_test")
+    previous = os.environ.get("MIGRATOR_DATABASE_URL")
+    os.environ["MIGRATOR_DATABASE_URL"] = migrator_url
+    try:
+        config = Config(str(_API_ROOT / "alembic.ini"))
+        if direction == "upgrade":
+            command.upgrade(config, target)
+        elif direction == "downgrade":
+            command.downgrade(config, target)
+        else:
+            raise ValueError(f"Unsupported Alembic direction: {direction}")
+    finally:
+        if previous is None:
+            os.environ.pop("MIGRATOR_DATABASE_URL", None)
+        else:
+            os.environ["MIGRATOR_DATABASE_URL"] = previous
+
+
+@pytest.fixture(scope="session")
+def migrated_test_db(
+    test_migrator_url: str, migrator_engine: Engine, app_user: str
+) -> Iterator[None]:
+    """Apply migrations and grants to mediflow_test for integration tests."""
+
+    run_alembic("upgrade", "head", test_migrator_url)
+    apply_grants(migrator_engine, app_user)
+    yield

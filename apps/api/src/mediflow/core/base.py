@@ -23,6 +23,7 @@ NAMING_CONVENTION = {
     "ix": "ix_%(table_name)s_%(column_0_N_name)s",
     "ck": "ck_%(table_name)s_%(constraint_name)s",
 }
+TABLE_OPTIONS: dict[str, Any] = {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"}
 
 
 def utc_now() -> datetime:
@@ -35,8 +36,8 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
     @declared_attr.directive
-    def __table_args__(cls) -> dict[str, Any]:  # noqa: N805
-        return {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"}
+    def __table_args__(cls) -> tuple[Any, ...] | dict[str, Any]:  # noqa: N805
+        return dict(TABLE_OPTIONS)
 
 
 class IdMixin:

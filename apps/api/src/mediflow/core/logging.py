@@ -111,12 +111,20 @@ def configure_logging(level: str = "INFO") -> None:
     access.handlers = []
     access.propagate = False
 
-    # uvicorn and uvicorn.error emit only our redacted JSON handler.
-    for name in ("uvicorn", "uvicorn.error"):
-        uv_logger = logging.getLogger(name)
-        uv_logger.handlers = [handler]
-        uv_logger.propagate = False
-        uv_logger.setLevel(level_value)
+    # uvicorn and Celery worker/beat emit only our redacted JSON handler.
+    for name in (
+        "uvicorn",
+        "uvicorn.error",
+        "celery",
+        "celery.worker",
+        "celery.beat",
+        "celery.task",
+        "celery.app.trace",
+    ):
+        service_logger = logging.getLogger(name)
+        service_logger.handlers = [handler]
+        service_logger.propagate = False
+        service_logger.setLevel(level_value)
 
 
 class JsonHandler(logging.StreamHandler[TextIO]):

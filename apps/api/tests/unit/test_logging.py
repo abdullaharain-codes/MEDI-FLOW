@@ -98,3 +98,13 @@ def test_uvicorn_loggers_use_only_redacted_json_handler() -> None:
         assert isinstance(uv_logger.handlers[0], JsonHandler)
         assert any(isinstance(flt, RedactingFilter) for flt in uv_logger.handlers[0].filters)
         assert uv_logger.propagate is False
+
+
+def test_celery_worker_and_beat_loggers_use_only_redacted_json_handler() -> None:
+    configure_logging("INFO")
+    for name in ("celery", "celery.worker", "celery.beat", "celery.task", "celery.app.trace"):
+        celery_logger = logging.getLogger(name)
+        assert len(celery_logger.handlers) == 1
+        assert isinstance(celery_logger.handlers[0], JsonHandler)
+        assert any(isinstance(flt, RedactingFilter) for flt in celery_logger.handlers[0].filters)
+        assert celery_logger.propagate is False
