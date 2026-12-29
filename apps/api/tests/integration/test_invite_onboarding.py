@@ -58,7 +58,7 @@ from mediflow.modules.identity.models import Session as AccountSession
 from mediflow.modules.identity.onboarding import (
     BREACHED_PASSWORD_MESSAGE,
     INVALID_CODE_MESSAGE,
-    INVALID_INVITE_TOKEN_MESSAGE,
+    INVALID_LINK_MESSAGE,
     PASSWORD_LENGTH_MESSAGE,
     OnboardingService,
 )
@@ -260,13 +260,13 @@ def _assert_error(
 
 
 def _assert_invalid_token(response: Response) -> None:
-    assert INVALID_INVITE_TOKEN_MESSAGE == "Invite link is invalid or expired."
+    assert INVALID_LINK_MESSAGE == "This link is invalid or expired."
     _assert_error(
         response,
         422,
         ValidationFailed.code,
         ValidationFailed.message,
-        fields={"token": INVALID_INVITE_TOKEN_MESSAGE},
+        fields={"token": INVALID_LINK_MESSAGE},
     )
 
 
@@ -1025,7 +1025,7 @@ def test_concurrent_verify_redeems_invite_exactly_once(env: _TestEnv) -> None:
     outcomes = sorted(result[0] for result in results)
     assert outcomes == ["invalid", "ok"]
     invalid_results = [result[1] for result in results if result[0] == "invalid"]
-    assert invalid_results == [{"token": INVALID_INVITE_TOKEN_MESSAGE}]
+    assert invalid_results == [{"token": INVALID_LINK_MESSAGE}]
 
     with Session(env.db_engine) as session:
         assert len(session.scalars(select(RecoveryCode)).all()) == 10

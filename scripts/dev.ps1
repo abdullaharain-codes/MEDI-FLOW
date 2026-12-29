@@ -109,7 +109,7 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host 'Applying migrations and grants...'
 Push-Location (Join-Path $root 'apps/api')
 try {
-    uv run --no-sync alembic upgrade head
+    uv run --no-sync python -m alembic upgrade head
     if ($LASTEXITCODE -ne 0) {
         Stop-Dev 'alembic upgrade head failed.'
     }

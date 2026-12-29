@@ -1,12 +1,13 @@
-"""HTTP endpoints for staff auth (IAM-01, IAM-02, IAM-04, IAM-05, SEC-04, SEC-07).
+"""HTTP endpoints for staff auth (IAM-01, IAM-02, IAM-04, IAM-05, IAM-06, SEC-04, SEC-07).
 
 Router owns transaction commit/rollback and HTTP-only guards (Origin and Redis
-per-IP rate limits). Business rules live in `auth.py`, `sessions.py`, `onboarding.py`.
-`get_db_session` is re-exported for backward compatibility with existing tests.
+rate limits). Business rules live in `auth.py`, `sessions.py`, `onboarding.py`,
+`password_reset.py`. `get_db_session` is re-exported for backward compatibility.
 """
 
 from __future__ import annotations
 
+import hashlib
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -24,6 +25,7 @@ from mediflow.modules.identity.dependencies import (
     require_csrf,
 )
 from mediflow.modules.identity.onboarding import OnboardingService
+from mediflow.modules.identity.password_reset import PasswordResetService
 from mediflow.modules.identity.passwords import BreachChecker
 from mediflow.modules.identity.schemas import (
     InviteAcceptRequest,
@@ -31,6 +33,8 @@ from mediflow.modules.identity.schemas import (
     InviteVerifyRequest,
     InviteVerifyResponse,
     MeResponse,
+    PasswordResetConfirmRequest,
+    PasswordResetRequest,
     SignInRequest,
     SignInResponse,
 )
@@ -57,6 +61,7 @@ RATE_LIMIT_MAX_REQUESTS = 10
 RATE_LIMIT_WINDOW_SECONDS = 15 * 60
 SIGN_IN_RATE_LIMIT_MAX_REQUESTS = 30
 SIGN_IN_RATE_LIMIT_WINDOW_SECONDS = 15 * 60
+RESET_EMAIL_RATE_LIMIT_MAX_REQUESTS = 3
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -216,4 +221,72 @@ def sign_out(
         secure=True,
         samesite="lax",
     )
+    return {}
+
+
+def _check_email_rate_limit(request: Request, bucket: str, email: str, max_requests: int) -> bool:
+    """Increment the fixed-window per-email counter (hashed key); return False over limit."""
+
+    digest = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()
+    key = f"mediflow:rate_limit:{bucket}:{digest}"
+    redis_client: Redis = request.app.state.redis
+    pipe = redis_client.pipeline(transaction=True)
+    pipe.incr(key)
+    pipe.expire(key, RATE_LIMIT_WINDOW_SECONDS, nx=True)
+    results = pipe.execute()
+    return int(results[0]) <= max_requests
+
+
+@router.post("/password-reset/request")
+def request_password_reset(
+    payload: PasswordResetRequest,
+    request: Request,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, bool]:
+    _enforce_origin(request)
+    try:
+        _enforce_ip_rate_limit(request, "password_reset_request", RATE_LIMIT_MAX_REQUESTS)
+    except RateLimited:
+        # Over-limit always returns 200 {} and sends nothing (no enumeration signal).
+        return {}
+    if not _check_email_rate_limit(
+        request,
+        "password_reset_email",
+        payload.email,
+        RESET_EMAIL_RATE_LIMIT_MAX_REQUESTS,
+    ):
+        return {}
+
+    settings: Settings = request.app.state.settings
+    service = PasswordResetService(
+        session, Crypto.from_hex(settings.app_encryption_key), settings.app_origin
+    )
+    try:
+        service.request_reset(payload.email)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    return {}
+
+
+@router.post("/password-reset/confirm")
+def confirm_password_reset(
+    payload: PasswordResetConfirmRequest,
+    request: Request,
+    session: Annotated[Session, Depends(get_db_session)],
+    breach_checker: Annotated[BreachChecker, Depends(get_breach_checker)],
+) -> dict[str, bool]:
+    _enforce_origin(request)
+    _enforce_ip_rate_limit(request, "password_reset_confirm", RATE_LIMIT_MAX_REQUESTS)
+    settings: Settings = request.app.state.settings
+    service = PasswordResetService(
+        session, Crypto.from_hex(settings.app_encryption_key), settings.app_origin
+    )
+    try:
+        service.confirm_reset(payload.token, payload.password, breach_checker)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     return {}

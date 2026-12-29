@@ -8,12 +8,35 @@ import urllib.request
 from abc import ABC, abstractmethod
 from http.client import HTTPException
 
-from mediflow.core.errors import ServiceUnavailable
+from mediflow.core.errors import ServiceUnavailable, ValidationFailed
+from mediflow.core.security import hash_password
 
 HIBP_RANGE_URL = "https://api.pwnedpasswords.com/range"
 HIBP_TIMEOUT_SECONDS = 5
+MAX_PASSWORD_LENGTH = 128
+MIN_PASSWORD_LENGTH = 12
+
+PASSWORD_LENGTH_MESSAGE = "Password must be between 12 and 128 characters."
+BREACHED_PASSWORD_MESSAGE = "This password has appeared in a known data breach. Choose another."
+
 _MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 _USER_AGENT = "MediFlow-API"
+
+
+def validate_password_length(password: str) -> None:
+    """Enforce only 12 to 128 characters (no composition rules)."""
+
+    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        raise ValidationFailed(fields={"password": PASSWORD_LENGTH_MESSAGE})
+
+
+def validate_new_password(password: str, breach_checker: BreachChecker) -> str:
+    """Shared length + HIBP breach policy returning an Argon2id hash; runs before SQL."""
+
+    validate_password_length(password)
+    if breach_checker.is_breached(password):
+        raise ValidationFailed(fields={"password": BREACHED_PASSWORD_MESSAGE})
+    return hash_password(password)
 
 
 class BreachChecker(ABC):

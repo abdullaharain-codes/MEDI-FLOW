@@ -287,6 +287,9 @@ def test_unknown_email_argon2_parity_and_redis_lockout(
 
     def spy_verify(password: str, password_hash: str) -> bool:
         calls.append(password_hash)
+        if len(calls) == MAX_FAILED_ATTEMPTS:
+            digest = hashlib.sha256(unknown.encode("utf-8")).hexdigest()
+            assert redis_client.hget(f"mediflow:sign_in:unknown_lockout:{digest}", "locked_until")
         return verify_password(password, password_hash)
 
     monkeypatch.setattr("mediflow.modules.identity.auth.verify_password", spy_verify)

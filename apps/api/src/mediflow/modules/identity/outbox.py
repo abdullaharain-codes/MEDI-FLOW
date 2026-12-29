@@ -23,6 +23,8 @@ MAX_ATTEMPTS = 5
 STALE_ATTEMPT_MINUTES = 5
 STAFF_INVITE_EVENT = "staff.invite"
 STAFF_LOCKOUT_ALERT_EVENT = "staff.lockout_alert"
+STAFF_PASSWORD_RESET_EVENT = "staff.password_reset"
+STAFF_PASSWORD_CHANGED_EVENT = "staff.password_changed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,7 +95,12 @@ def _claim_pending(engine: Engine, batch_size: int) -> list[_ClaimedEvent]:
 
 
 def _payload_to_message(event_type: str, payload: dict[str, Any]) -> EmailMessage:
-    if event_type not in (STAFF_INVITE_EVENT, STAFF_LOCKOUT_ALERT_EVENT):
+    if event_type not in (
+        STAFF_INVITE_EVENT,
+        STAFF_LOCKOUT_ALERT_EVENT,
+        STAFF_PASSWORD_RESET_EVENT,
+        STAFF_PASSWORD_CHANGED_EVENT,
+    ):
         raise ValueError(f"Unsupported outbox event type: {event_type}")
     return EmailMessage(to=payload["to"], subject=payload["subject"], body=payload["body"])
 
