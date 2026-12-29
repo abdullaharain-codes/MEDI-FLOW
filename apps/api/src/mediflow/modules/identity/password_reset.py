@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from mediflow.core.base import utc_now
@@ -116,23 +116,27 @@ class PasswordResetService:
         account.updated_at = now
         auth_token.used_at = now
 
-        for row in self._session.scalars(
-            select(AuthToken).where(
+        # Bulk UPDATEs are current reads in InnoDB (not REPEATABLE READ snapshots),
+        # so sessions/tokens committed concurrently after account read are caught too.
+        self._session.execute(
+            update(AuthToken)
+            .where(
                 AuthToken.account_id == account.id,
                 AuthToken.purpose == "reset",
                 AuthToken.used_at.is_(None),
             )
-        ):
-            row.used_at = now
-
-        for account_session in self._session.scalars(
-            select(AccountSession).where(
+            .values(used_at=now)
+            .execution_options(synchronize_session=False)
+        )
+        self._session.execute(
+            update(AccountSession)
+            .where(
                 AccountSession.account_id == account.id,
                 AccountSession.revoked_at.is_(None),
             )
-        ):
-            account_session.revoked_at = now
-            account_session.updated_at = now
+            .values(revoked_at=now, updated_at=now)
+            .execution_options(synchronize_session=False)
+        )
 
         enqueue_event(
             self._session,

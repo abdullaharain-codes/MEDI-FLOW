@@ -41,8 +41,8 @@ from mediflow.modules.identity.passwords import validate_password_length as vali
 RECOVERY_CODE_COUNT = 10
 MFA_ISSUER = "MediFlow"
 
-INVALID_INVITE_TOKEN_MESSAGE = "Invite link is invalid or expired."
 INVALID_CODE_MESSAGE = "The verification code is invalid or expired."
+INVALID_LINK_MESSAGE = "This link is invalid or expired."
 
 _TOTP_CODE_RE = re.compile(r"[0-9]{6}")
 
@@ -54,7 +54,7 @@ class MfaEnrollment:
 
 
 def invalid_token_error() -> ValidationFailed:
-    return ValidationFailed(fields={"token": INVALID_INVITE_TOKEN_MESSAGE})
+    return ValidationFailed(fields={"token": INVALID_LINK_MESSAGE})
 
 
 class OnboardingService:

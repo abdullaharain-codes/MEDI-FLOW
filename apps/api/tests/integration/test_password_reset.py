@@ -19,7 +19,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from httpx import Response
 from redis import Redis
-from sqlalchemy import Engine, event, select, text
+from sqlalchemy import Engine, event, insert, select, text
 from sqlalchemy.orm import Session as OrmSession
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -53,9 +53,7 @@ from mediflow.modules.identity.models import (
     RecoveryCode,
 )
 from mediflow.modules.identity.models import Session as AccountSession
-from mediflow.modules.identity.onboarding import (
-    INVALID_INVITE_TOKEN_MESSAGE,
-)
+from mediflow.modules.identity.onboarding import INVALID_LINK_MESSAGE
 from mediflow.modules.identity.outbox import (
     STAFF_PASSWORD_RESET_EVENT,
     publish_pending,
@@ -317,7 +315,8 @@ def _assert_error(resp: Response, status: int, code: str) -> dict[str, Any]:
 def _assert_invalid_token(resp: Response) -> None:
     body = _assert_error(resp, 422, VF)
     assert body["message"] == ValidationFailed.message
-    assert body["fields"] == {"token": INVALID_INVITE_TOKEN_MESSAGE}
+    assert INVALID_LINK_MESSAGE == "This link is invalid or expired."
+    assert body["fields"] == {"token": INVALID_LINK_MESSAGE}
     assert set(body) == {"code", "message", "request_id", "fields"}
 
 
@@ -403,7 +402,7 @@ def test_confirm_single_use_expired_older_dead_and_uniform_error(env: _Env) -> N
         assert body_without_id == {
             "code": VF,
             "message": ValidationFailed.message,
-            "fields": {"token": INVALID_INVITE_TOKEN_MESSAGE},
+            "fields": {"token": INVALID_LINK_MESSAGE},
         }
 
     # Failed attempts never burn the token or alter password/lock fields.
@@ -499,6 +498,97 @@ def test_reset_revokes_sessions_clears_lock_keeps_mfa_and_new_password_works(env
         {"email": seeded.email, "password": _NEW_PASSWORD, "recovery_code": seeded.recovery},
     )
     assert rec_login.status_code == 200
+
+
+def test_confirm_revokes_concurrently_created_session_and_tokens(env: _Env) -> None:
+    """Rows committed on a second DB connection after confirm_reset reads the account
+    must still be revoked/consumed despite MySQL REPEATABLE READ snapshot reads."""
+    seeded = _seed_account(env.db_engine, env.crypto, "concurrent-reset@example.test")
+    _assert_ok_empty(_request_reset(env, seeded.email))
+    raw_token = _tokens_from_outbox(env)[0][2]
+
+    app_engine: Engine = env.app.state.db_engine
+    assert app_engine is not env.db_engine  # separate engines -> separate DB connections
+
+    prior_sql: list[str] = []
+    concurrent_session_hashes: list[str] = []
+    concurrent_token_hashes: list[str] = []
+
+    def _on_after_cursor(_conn: object, _cursor: object, statement: str, *_args: object) -> None:
+        if concurrent_session_hashes:
+            return
+        upper = statement.upper()
+        if "FROM ACCOUNTS" not in upper or "FOR UPDATE" in upper:
+            prior_sql.append(statement)
+            return
+
+        # Fires right after confirm_reset's non-locking SELECT of accounts.
+        assert not any("sessions" in s.lower() for s in prior_sql), (
+            "hook must run before confirm_reset queries sessions"
+        )
+        assert any("auth_tokens" in s.lower() and "FOR UPDATE" in s.upper() for s in prior_sql), (
+            "hook must run after reset token row was locked"
+        )
+
+        now = utc_now()
+        session_hash = hash_token(new_random_token())
+        extra_token_hash = hash_token(new_random_token())
+        with env.db_engine.begin() as conn:
+            conn.execute(
+                insert(AccountSession).values(
+                    account_id=seeded.account_id,
+                    token_hash=session_hash,
+                    last_seen_at=now,
+                    expires_at=now + timedelta(hours=12),
+                    revoked_at=None,
+                )
+            )
+            conn.execute(
+                insert(AuthToken).values(
+                    account_id=seeded.account_id,
+                    purpose="reset",
+                    token_hash=extra_token_hash,
+                    expires_at=now + timedelta(minutes=RESET_TOKEN_TTL_MINUTES),
+                    used_at=None,
+                )
+            )
+        concurrent_session_hashes.append(session_hash)
+        concurrent_token_hashes.append(extra_token_hash)
+
+    event.listen(app_engine, "after_cursor_execute", _on_after_cursor)
+    try:
+        _assert_ok_empty(_confirm(env, raw_token))
+    finally:
+        event.remove(app_engine, "after_cursor_execute", _on_after_cursor)
+
+    assert len(concurrent_session_hashes) == 1, "concurrent insert hook did not fire once"
+
+    with OrmSession(env.db_engine) as s:
+        concurrent_session = s.scalar(
+            select(AccountSession).where(AccountSession.token_hash == concurrent_session_hashes[0])
+        )
+        concurrent_token = s.scalar(
+            select(AuthToken).where(AuthToken.token_hash == concurrent_token_hashes[0])
+        )
+        all_sessions = s.scalars(
+            select(AccountSession).where(AccountSession.account_id == seeded.account_id)
+        ).all()
+        unused_reset_tokens = s.scalars(
+            select(AuthToken).where(
+                AuthToken.account_id == seeded.account_id,
+                AuthToken.purpose == "reset",
+                AuthToken.used_at.is_(None),
+            )
+        ).all()
+
+    assert concurrent_session is not None and concurrent_session.revoked_at is not None, (
+        "concurrently created session survived password reset"
+    )
+    assert all(row.revoked_at is not None for row in all_sessions)
+    assert concurrent_token is not None and concurrent_token.used_at is not None, (
+        "concurrently created reset token stayed unused after password reset"
+    )
+    assert unused_reset_tokens == []
 
 
 def test_password_policy_breach_and_hibp_down_run_before_any_sql(env: _Env) -> None:
