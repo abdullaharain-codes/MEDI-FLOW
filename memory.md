@@ -1,9 +1,9 @@
 # MediFlow Memory
 
 ## Now
-- Release / phase: R0 / P0.3 Staff identity (part A merged PR #2 `81326b6`; part B1 merged PR #3 `39d1169`; part B2 sign-in/sessions on `p0.3c-sign-in`)
-- Status: in review (B2 review fixes applied and pushed on `p0.3c-sign-in`, not merged)
-- Next action: User reviews updated `p0.3c-sign-in` (B2 + review fixes + `requirements.md` Q-08 commit) and decides on merge / remaining P0.3 scope (e.g. password reset).
+- Release / phase: R0 / P0.3 Staff identity (part A merged PR #2 `81326b6`; part B1 merged PR #3 `39d1169`; part B2 sign-in/sessions merged PR #4 `48c7346`; part B3 password reset merged PR #5 into remote `main` as `a439925` after C1 branched; part C1 staff auth UI on `p0.3e-staff-auth-ui`)
+- Status: in review (C1 staff auth UI implemented, locally verified and pushed on `p0.3e-staff-auth-ui` from `48c7346`, not merged, not rebased)
+- Next action: User reviews `p0.3e-staff-auth-ui` (and CI run on GitHub) and merges; `memory.md` overlaps B3's `memory.md` edits on `main` (`a439925`) so expect a `memory.md` conflict on merge (keep both B3 and C1 entries). Remaining P0.3 scope: password-reset UI (`/staff/reset-password`, IAM-06) and IAM-09.
 
 ## Tracker
 - [x] P0.1 Setup
@@ -68,6 +68,13 @@
 | 2026-12-29 | B2 unknown AND ineligible (status != active or type != staff) emails share `_handle_unknown_account`: Redis hash `mediflow:sign_in:unknown_lockout:{sha256(email)}`, atomic `HINCRBY` (`failed_count`), `EXPIRE` 30 days refreshed each failure, 15-min `locked_until` at count 5; expired lock `DELETE` + recount from 1; exactly one dummy Argon2 verify per non-locked try; no DB row changes/outbox | B2 review fix 2-3; DB `failed_count` never expires so Redis TTL must be 30d, not 15m. |
 | 2026-12-29 | B2 sessions: SHA-256 token hash in `sessions`, 12h absolute + 15m idle (`last_seen_at` touched and committed by `get_current_session` dependency); CSRF = HMAC-SHA256(raw token, key=HMAC(APP_ENCRYPTION_KEY, `mediflow-session-csrf-key-v1`)); reusable `require_csrf` dependency (Origin + `compare_digest` on UTF-8 bytes so non-ASCII -> 403 not 500); `AuthNoStoreMiddleware` on all `/api/v1/auth`; `SignInRequest` `max_length` email 254, password 256, code 6, recovery_code 64 | IAM-05, SEC-04, SEC-07; `compare_digest(str, str)` raises TypeError on non-ASCII. |
 | 2026-12-29 | `scripts/dev.ps1` starts uvicorn with `--no-proxy-headers` so client `X-Forwarded-For` cannot change `request.client.host` (dev shares `127.0.0.1` bucket); `architecture.md` §7 records that production reverse proxy must OVERWRITE `X-Forwarded-For` and uvicorn must use `--forwarded-allow-ips=<proxy-ip>` | B2 review fix 1; verified manually: 3 different XFFs via `localhost:3000` produced only `mediflow:rate_limit:sign_in:127.0.0.1` = 3. |
+| 2026-12-30 | C1 `p0.3e-staff-auth-ui` branched from `origin/main` `48c7346` (post-B2 merge, pre-B3); touches only `apps/web` and `memory.md`. Routes `/staff/accept-invite`, `/staff/sign-in`, `/staff`; `/` health page unchanged; no `/staff/invite` alias | `design.md` names `/staff/invite`, but `identity/service.py` builds real links as `${app_origin}/staff/accept-invite?token=...`; real backend link wins. |
+| 2026-12-30 | C1 exact-pinned deps: `@radix-ui/react-checkbox@1.4.8` (MIT), `@radix-ui/react-label@2.1.23` (MIT), `class-variance-authority@0.7.1` (Apache-2.0), `clsx@2.1.1` (MIT), `tailwind-merge@3.7.3` (MIT), `react-hook-form@7.94.0` (MIT), `zod@4.6.7` (MIT), `qrcode.react@4.2.0` (ISC, bundles MIT `qrcodegen`, 0 runtime deps, maintained: repo push 2026-11-19, npm 4.2.0 on 2024-12-11) | Only approved libs (shadcn/ui Radix pieces used, RHF, Zod) plus user-approved `qrcode.react`. Own `createZodResolver` and inline SVG checkbox indicator avoid unapproved `@hookform/resolvers`/`lucide-react`; no TanStack Query or `openapi-typescript` added. |
+| 2026-12-30 | C1 typed same-origin client `src/lib/api.ts` calls `/api/v1/*` (`credentials: "same-origin"`, `cache: "no-store"`), parses `{code,message,request_id,fields}` (+ `x-request-id` header fallback); CSRF only in module-level memory (set from `signIn`/`getMe`, cleared on `signOut`/401), sent as `X-CSRF-Token` on sign-out | No `localStorage`/`sessionStorage`. Full-page reload on `/staff` rehydrates CSRF via single `/auth/me`, so Sign out after reload still passes `require_csrf` (browser-verified). |
+| 2026-12-30 | C1 invite token read once (`useSyncExternalStore`), stripped via two-step effect: (1) native `History.prototype.replaceState.call(window.history, null, "", pathname)` then (2) `router.replace(pathname, { scroll: false })` | Native-only leaves Next `history.state` null so Next `handlePopState` ignores Back (`!state`); Next patched replaceState alone can re-attach token-bearing `__PRIVATE_NEXTJS_INTERNALS_TREE`. Two-step keeps URL, `history.state` (`__NA: true`, empty search) and Back clean. Back after onboarding lands on tokenless `/staff/accept-invite` showing link-unavailable, never recovery codes. |
+| 2026-12-30 | C1 `cn()` uses `extendTailwindMerge` (`src/lib/utils.ts`) registering `text` theme keys `page-title`, `section`, custom colors and radii; `ErrorSummary` is sole `role="alert"` summary (RHF default focuses first invalid field on client validation, summary ref focused on API failure) | Default `twMerge` treated `text-page-title` as font-size conflicting with `text-foreground` and dropped it (caught by Chrome computed-style probe; regression test `tests/utils.test.ts`). |
+| 2026-12-30 | `SessionLock` overlay (`design.md` §5) deferred to first data-entry screen | C1 has no clinical/billing data-entry screen (`/staff` shows email + Sign out); auth forms keep typed input in RHF state on errors and never store it in web storage. |
+| 2026-12-30 | C1 stays on `48c7346` (no rebase/merge of `a439925`); UI displays server `fields.token` dynamically so works with both B1 `"Invite link is invalid or expired."` and B3 `"This link is invalid or expired."` | Remote `main` advanced to B3 merge `a439925` during C1 verification. B3 on `main` also fixed `dev.ps1` to `python -m alembic upgrade head` (our branch still has the old `alembic` shim line until merged). |
 
 ## Map of the code
 | Area | Path | Notes |
@@ -81,49 +88,38 @@
 | Security primitives | `apps/api/src/mediflow/core/security.py` | Argon2id password hashing, SHA-256 token digests, AES-256-GCM encryption, domain-separated HMAC-SHA256 recovery codes. |
 | ULID and email | `apps/api/src/mediflow/core/ulid.py`, `core/email.py` | Dependency-free Crockford ULID; `EmailAdapter` interface + `LocalEmailAdapter` writing JSON to `apps/api/.outbox/` (gitignored). |
 | Identity models | `apps/api/src/mediflow/modules/identity/models.py` | `accounts`, `mfa_devices`, `recovery_codes`, `sessions`, `auth_tokens`, `outbox_events`; single Alembic migration `e97ac25de1f6_identity_foundation.py`. |
-| Identity rules | `apps/api/src/mediflow/modules/identity/service.py`, `outbox.py`, `cli.py` | 48h single-use invite, disable + revoke sessions, transactional outbox publisher, `invite`/`disable` CLI. |
+| Identity rules | `apps/api/src/mediflow/modules/identity/service.py`, `outbox.py`, `cli.py` | 48h single-use invite (`/staff/accept-invite?token=`), disable + revoke sessions, transactional outbox publisher, `invite`/`disable` CLI. |
 | Invite onboarding API | `apps/api/src/mediflow/modules/identity/router.py`, `onboarding.py`, `schemas.py`, `passwords.py` | `POST /api/v1/auth/invite/accept` and `/verify` (IAM-01, IAM-02); HIBP `BreachChecker`; `OnboardingService` never commits; `AuthNoStoreMiddleware` covers `/api/v1/auth`. |
 | Staff sign-in and sessions | `apps/api/src/mediflow/modules/identity/auth.py`, `sessions.py`, `dependencies.py` | `POST /auth/sign-in`, `GET /auth/me`, `POST /auth/sign-out` (uses `require_csrf`); `AuthService`, `SessionService` never commit; reusable `get_current_session` commits `last_seen_at` (IAM-02, IAM-04, IAM-05). |
 | Celery worker/beat | `apps/api/src/mediflow/worker.py`, `celery_app.py` | `mediflow.publish_outbox` beat every 10s; redacted JSON logs on `celery*` loggers; `--pool=solo`. |
-| Identity tests | `apps/api/tests/unit/test_security.py`, `tests/integration/test_identity_foundation.py` | Settings key validation, ULID, crypto, redacting logs, migration up/down/up, unique email + MySQL 3819 check, no raw token in DB, outbox send/retry, disable revokes sessions. |
-| Worker stub | `apps/api/src/mediflow/celery_app.py`, `worker.py` | `celery_app = create_celery_app()` entrypoint (`celery -A mediflow.celery_app.celery_app worker --pool=solo` / `beat`); broker/backend from env. |
-| API tests | `apps/api/tests/integration/test_health.py` | Real health endpoint test (ok + degraded). |
-| Web app | `apps/web/src/app/page.tsx` | Health status page (loading/ok/degraded/error). |
-| Web test | `apps/web/tests/page.test.tsx` | Vitest + Testing Library page test. |
-| Compose | `docker-compose.yml` | MySQL/Redis/SeaweedFS/ClamAV with health checks. |
-| MySQL init | `infra/mysql/init/01-init.sh` | Creates DBs/users; passwords from env. |
-| CI workflow | `.github/workflows/ci.yml` | SHA-pinned `api`, `web`, `security`, `sbom` jobs on push/PR. |
-| Secret-scan allowlist | `.gitleaks.toml` | Allows only exact `change-me-*` placeholders in `.env.example`. |
-| Core errors | `apps/api/src/mediflow/core/errors.py` | `ValidationFailed` (422), structured error responses. |
-| Core logging | `apps/api/src/mediflow/core/logging.py` | `JsonHandler` with `RedactingFilter` on `record.getMessage()`, uvicorn loggers routed to redacted handler. |
-| Core request ID | `apps/api/src/mediflow/core/request_id.py` | `RequestContextMiddleware` catches unhandled exceptions: safe 500 before response start; after start logs exception class name only and sends no second response. |
-| Core DB and grants | `apps/api/src/mediflow/core/db.py`, `grants.py` | `assert_mediflow_database`, `derive_test_migrator_url`, repeatable grants CLI. |
-| API test harness | `apps/api/tests/conftest.py`, `tests/integration/` | Loads root `.env`, restricts DDL/grants to `mediflow_test`, `unit` and `integration` markers. |
+| Web staff pages | `apps/web/src/app/staff/{page.tsx,sign-in/page.tsx,accept-invite/page.tsx}` | Routes `/staff` (IAM-04/05 session view + sign-out), `/staff/sign-in` (IAM-04/05), `/staff/accept-invite` (IAM-01/02). |
+| Web staff features | `apps/web/src/features/staff/` | `accept-invite-flow.tsx` (3-step token->password/QR/verify->recovery codes), `sign-in-form.tsx` (code XOR recovery code), `staff-session-panel.tsx` (one `/me`, no polling), `schemas.ts` (12–128 password, payload builder), `errors.ts` (`presentFailure`, local `retry_at`). |
+| Web API client & strings | `apps/web/src/lib/{api,messages,utils,zod-resolver}.ts` | Same-origin `/api/v1` client + memory-only CSRF; all UI strings in `messages.ts`; themed `cn()`; RHF-Zod resolver. |
+| Web UI primitives & shell | `apps/web/src/components/{ui,shared}/`, `apps/web/src/app/{globals.css,layout.tsx}` | shadcn/ui button/input/label/card/checkbox (`components.json`), `FormField`, `ErrorSummary`, `AuthShell`; §10 tokens + `next/font` Inter. |
+| Web auth tests | `apps/web/tests/{api-client,password-rules,sign-in-second-factor,sign-in-errors,accept-invite,staff-session,utils}.*` | Vitest + Testing Library (40 tests across 8 files incl. untouched `page.test.tsx`). |
+| Worker entry (legacy row) | `apps/api/src/mediflow/celery_app.py`, `worker.py` | `celery_app = create_celery_app()` entrypoint (`celery -A mediflow.celery_app.celery_app worker --pool=solo` / `beat`); broker/backend from env. |
+| Compose / init / CI | `docker-compose.yml`, `infra/mysql/init/01-init.sh`, `.github/workflows/ci.yml`, `.gitleaks.toml` | MySQL/Redis/SeaweedFS/ClamAV on dev ports; DB/users init; SHA-pinned `api`, `web`, `security`, `sbom` jobs; Gitleaks allowlist only `.env.example` `change-me-*`. |
+| Core errors / logging / request ID | `apps/api/src/mediflow/core/{errors,logging,request_id}.py` | `ValidationFailed` (422) + SRS 11.2 body; redacting JSON logs; safe 500 with request ID. |
+| Core DB, grants and test harness | `apps/api/src/mediflow/core/{db,grants}.py`, `apps/api/tests/` | `mediflow` / `mediflow_test` isolation, grants CLI, `unit` and `integration` markers; `page.tsx` + `tests/page.test.tsx` keep P0.1 health page at `/`. |
 
 ## Commands
-- start everything: `powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1` (loads `.env`, guards ports 8000/3000 and `REDIS_URL`, starts compose + API + web)
+- start everything: `powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1` (loads `.env`, guards ports 8000/3000 and `REDIS_URL`, starts compose + API + web; stops at `alembic` on this PC due to App Control)
 - start infra only: `docker compose --env-file .env up -d`
 - api deps: `cd apps/api; $env:UV_PYTHON_PREFERENCE = "only-system"; uv sync --frozen --dev` (system Python 3.14.11, not uv-managed)
-- api migrate: `cd apps/api; uv run --no-sync python -m alembic upgrade head` (`.exe` blocked by App Control on this PC, which makes stock `scripts/dev.ps1` stop at its alembic line)
+- api migrate: `cd apps/api; uv run --no-sync python -m alembic upgrade head` (`.exe` blocked by App Control on this PC)
 - api grants: `cd apps/api; uv run --no-sync python -m mediflow.core.grants`
 - api dev: `cd apps/api; uv run --no-sync python -m uvicorn --factory mediflow.main:create_app --reload --no-proxy-headers --host 127.0.0.1 --port 8000`
-- worker: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app worker --pool=solo --loglevel=INFO`
-- scheduler: `cd apps/api; uv run --no-sync celery -A mediflow.celery_app.celery_app beat --loglevel=INFO`
-- web deps: `cd apps/web; pnpm install`
-- web dev: `cd apps/web; pnpm dev`
-- api test: `cd apps/api; uv run --no-sync python -m pytest -q` (use `python -m`; `pytest.exe` is blocked by Windows Application Control)
-- api unit tests: `cd apps/api; uv run --no-sync python -m pytest -m unit`
-- api integration tests: `cd apps/api; uv run --no-sync python -m pytest -m integration`
-- api lint: `cd apps/api; uv run --no-sync ruff check .`
-- api format check: `cd apps/api; uv run --no-sync ruff format --check .`
-- api types (local; blocked on this machine by Windows Application Control): `cd apps/api; uv run --no-sync mypy`
-- identity invite CLI: load `.env` into process env, then `cd apps/api; uv run --no-sync python -m mediflow.modules.identity.cli invite --email test@example.com`
-- identity disable CLI: `cd apps/api; uv run --no-sync python -m mediflow.modules.identity.cli disable --email test@example.com`
-- stop dev processes: `powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1`
-- api types (verified in Docker): `cd D:\mediflow; docker run --rm -v "${PWD}:/work" -w /work/apps/api python:3.14.11-slim sh -lc "pip install --quiet uv==0.14.0 && UV_PROJECT_ENVIRONMENT=/tmp/api-venv uv sync --dev --python python3 --python-preference only-system --frozen && /tmp/api-venv/bin/python -m mypy"`
-- web lint: `cd apps/web; pnpm lint`
-- web typecheck: `cd apps/web; pnpm typecheck`
-- web test: `cd apps/web; pnpm test`
+- worker: `cd apps/api; uv run --no-sync python -m celery -A mediflow.celery_app.celery_app worker --pool=solo --loglevel=INFO`
+- scheduler: `cd apps/api; uv run --no-sync python -m celery -A mediflow.celery_app.celery_app beat --loglevel=INFO`
+- web deps: `cd apps/web; pnpm install` (`pnpm install --frozen-lockfile` in CI)
+- web dev: `cd apps/web; pnpm dev` (serves `127.0.0.1:3000`; open `http://localhost:3000` so cookies/Origin match `APP_ORIGIN`)
+- api test: `cd apps/api; uv run --no-sync python -m pytest -q` (`-m unit` or `-m integration` for subsets; `pytest.exe` blocked by App Control)
+- api lint / format: `cd apps/api; uv run --no-sync ruff check .` and `uv run --no-sync ruff format --check .`
+- api types: local `mypy` blocked by App Control; Docker: `docker run --rm -v "${PWD}:/work" -w /work/apps/api python:3.14.11-slim sh -lc "pip install --quiet uv==0.14.0 && UV_PROJECT_ENVIRONMENT=/tmp/api-venv uv sync --dev --python python3 --python-preference only-system --frozen && /tmp/api-venv/bin/python -m mypy"` (from `D:\mediflow`)
+- identity CLI: load `.env` into process env, then `uv run --no-sync python -m mediflow.modules.identity.cli invite --email test@example.com` (or `disable`)
+- stop dev processes: `powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1` (verify child `python -m celery` processes also exited)
+- web lint / typecheck / test / build: `cd apps/web; pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build`
+- web audit: `cd apps/web; pnpm audit --audit-level=high`
 
 ## Known issues and blockers
 | Severity | Issue | Phase |
@@ -133,8 +129,12 @@
 | Medium | `pytest.exe` and `alembic.exe` are blocked by Windows Application Control; use `uv run --no-sync python -m pytest` and `uv run --no-sync python -m alembic`. | P0.3 |
 | Low | ESLint 10 peer warnings from `eslint-config-next@16.5.3` plugins (declare support up to eslint 9) but `pnpm lint` runs clean; kept per instruction. | P0.1 |
 | Medium | grants give full write access to any table not named audit_*; review append-only tables in P0.5 | P0.5 |
+| Low | `design.md` invite route `/staff/invite` differs from real backend link `/staff/accept-invite`; C1 implements `/staff/accept-invite` only (no alias). Reconcile doc or add explicit alias in a future task only if requested. | P0.3 |
+| Low | `SessionLock` overlay deferred to first data-entry screen; `/staff` has no idle-lock overlay yet. | P0.3+ |
+| Low | `scripts/stop.ps1` exited `-1` (`4294967295`) on 2026-12-30 run and left manual-launcher `python -m celery` child processes running; ports 3000 freed and port 8000 had only a dead-PID socket row; leftover Celery PIDs stopped manually. Scripts left unedited. | P0.1 |
+| Low | `gh` CLI is not installed on this PC; CI runs after push must be checked via GitHub API/web UI. | P0.2 |
 
 ## Last session
-- Done: Fixed B2 review findings (5 items) on `p0.3c-sign-in`: `scripts/dev.ps1` `--no-proxy-headers` + `architecture.md` prod XFF rule; `auth.py` unified unknown/ineligible path with `HINCRBY`, 30-day TTL and expired-lock reset; `dependencies.py` `require_csrf` (UTF-8 bytes `compare_digest`) used by sign-out; `SignInRequest` max lengths. Tests added in `test_staff_sign_in.py`. `requirements.md` Q-08 committed separately ("Record Q-08 decision").
-- Verified how: `ruff check .` (All checks passed), `ruff format --check .` (50 files already formatted), `python -m pytest -q` (118 passed: 46 unit, 72 integration), Docker mypy (`Success: no issues found in 47 source files`). Manual `stop.ps1` (exit 0) then `dev.ps1` (aborted at line 112 because App Control blocks `alembic.exe`); ran identical remaining `dev.ps1` steps with `python -m alembic upgrade head` -> ready=True. 3 sign-in POSTs via `http://localhost:3000` with distinct XFF values all returned 401 `INVALID_CREDENTIALS` and produced exactly one Redis key `mediflow:rate_limit:sign_in:127.0.0.1` = `'3'` (TTL 900; probe keys cleaned up).
-- Left unfinished: No password reset or UI; no sign-in audit log events (P0.5); `get_current_session` touches `last_seen_at` on every authenticated call (background polling would extend idle unless excluded later). Dev stack left running via `dev.ps1` config (`--no-proxy-headers`), with fresh worker/beat.
+- Done (C1 on `p0.3e-staff-auth-ui`, commit/push details in git log): Built staff auth UI for IAM-01, IAM-02, IAM-04, IAM-05 in `apps/web` only (`/staff/accept-invite` 3-step flow with QR `qrcode.react`, manual secret, 10 one-time recovery codes with copy/print + keyboard-toggleable "I have saved them" gate; `/staff/sign-in` with authenticator OR recovery code, 401/429-with-and-without-`retry_at`/422/network handling, email kept; `/staff` single `/auth/me` + Sign out with in-memory CSRF; `/` health page untouched). Updated `memory.md`. No API or script changes, no secrets committed.
+- Verified how: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (8 files, 40 tests), `pnpm build` (routes `/`, `/staff`, `/staff/accept-invite`, `/staff/sign-in` static), `pnpm audit --audit-level=high` all exit 0; CI `reference-design` and secret-file greps 0 matches. Real Chrome (via temp-dir `playwright-core` outside repo, `http://localhost:3000` against manual `dev.ps1` remainder stack) passed 24/24 E2E + 12/12 computed-token/contrast/reflow/reduced-motion/print/HIBP-422 checks with 0 uncaught page errors. Verified `__Host-mediflow_session` IS stored and sent over `http://localhost` (`secure: true`, `httpOnly: true`, `sameSite: "Lax"`, `path: "/"`, host-only no Domain, absent from `document.cookie`), token removed from URL/`history.state`/`Referer`/web storage, real HIBP 422 field error + same-token retry 200, real 5x401->6th 429 lockout with local `retry_at`, CSRF sign-out 200 after full reload. Test accounts, test outbox rows/files and test-IP Redis rate-limit keys all cleaned; dev stack stopped.
+- Left unfinished: Not merged, not rebased onto `a439925` (B3 PR #5 merged into remote `main` during C1 run; expect `memory.md` conflict on merge). `SessionLock` deferred; `/staff/reset-password` UI (IAM-06) not in C1 scope; `design.md` `/staff/invite` mismatch documented. Screenshot viewing not possible with this model (no image input); verified via DOM/computed CSS/contrast/geometry instead. Edge cases verified in Vitest only (not browser-exercised): sign-in 429 without `retry_at`, sign-in network error, non-token 422 on sign-in, wrong-Origin 403.
