@@ -1,4 +1,4 @@
-"""Request and response schemas for staff invite onboarding (IAM-01, IAM-02)."""
+"""Request and response schemas for staff auth (IAM-01, IAM-02, IAM-05, IAM-06)."""
 
 from __future__ import annotations
 
@@ -51,3 +51,16 @@ class SignInResponse(BaseModel):
 class MeResponse(BaseModel):
     email: str
     csrf_token: str
+
+
+class PasswordResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(max_length=254)
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(max_length=128)
+    password: str = Field(max_length=256)

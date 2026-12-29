@@ -18,19 +18,31 @@ from sqlalchemy.orm import Session
 
 from mediflow.core.base import utc_now
 from mediflow.core.errors import ValidationFailed
-from mediflow.core.security import Crypto, hash_password, hash_token, new_recovery_code
+from mediflow.core.security import Crypto, hash_token, new_recovery_code
 from mediflow.modules.identity.models import Account, AuthToken, MfaDevice, RecoveryCode
-from mediflow.modules.identity.passwords import BreachChecker
+from mediflow.modules.identity.passwords import (
+    BREACHED_PASSWORD_MESSAGE as BREACHED_PASSWORD_MESSAGE,
+)
+from mediflow.modules.identity.passwords import (
+    MAX_PASSWORD_LENGTH as MAX_PASSWORD_LENGTH,
+)
+from mediflow.modules.identity.passwords import (
+    MIN_PASSWORD_LENGTH as MIN_PASSWORD_LENGTH,
+)
+from mediflow.modules.identity.passwords import (
+    PASSWORD_LENGTH_MESSAGE as PASSWORD_LENGTH_MESSAGE,
+)
+from mediflow.modules.identity.passwords import (
+    BreachChecker,
+    validate_new_password,
+)
+from mediflow.modules.identity.passwords import validate_password_length as validate_password_length
 
-MIN_PASSWORD_LENGTH = 12
-MAX_PASSWORD_LENGTH = 128
 RECOVERY_CODE_COUNT = 10
 MFA_ISSUER = "MediFlow"
 
-INVALID_INVITE_TOKEN_MESSAGE = "Invite link is invalid or expired."
-PASSWORD_LENGTH_MESSAGE = "Password must be between 12 and 128 characters."
-BREACHED_PASSWORD_MESSAGE = "This password has appeared in a known data breach. Choose another."
 INVALID_CODE_MESSAGE = "The verification code is invalid or expired."
+INVALID_LINK_MESSAGE = "This link is invalid or expired."
 
 _TOTP_CODE_RE = re.compile(r"[0-9]{6}")
 
@@ -41,15 +53,8 @@ class MfaEnrollment:
     otpauth_uri: str
 
 
-def _invalid_token() -> ValidationFailed:
-    return ValidationFailed(fields={"token": INVALID_INVITE_TOKEN_MESSAGE})
-
-
-def validate_password_length(password: str) -> None:
-    """Enforce only 12 to 128 characters (no composition rules)."""
-
-    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
-        raise ValidationFailed(fields={"password": PASSWORD_LENGTH_MESSAGE})
+def invalid_token_error() -> ValidationFailed:
+    return ValidationFailed(fields={"token": INVALID_LINK_MESSAGE})
 
 
 class OnboardingService:
@@ -77,11 +82,11 @@ class OnboardingService:
             or auth_token.used_at is not None
             or auth_token.expires_at <= now
         ):
-            raise _invalid_token()
+            raise invalid_token_error()
 
         account = self._session.get(Account, auth_token.account_id)
         if account is None or account.type != "staff" or account.status != "invited":
-            raise _invalid_token()
+            raise invalid_token_error()
         return auth_token, account
 
     def accept_invite(
@@ -92,11 +97,8 @@ class OnboardingService:
         The caller (router) owns the transaction commit and rollback.
         """
 
-        # 1. Local length rule and external breach check before any SQL starts a transaction.
-        validate_password_length(password)
-        if breach_checker.is_breached(password):
-            raise ValidationFailed(fields={"password": BREACHED_PASSWORD_MESSAGE})
-        password_hash = hash_password(password)
+        # 1. Local length rule, external breach check and hash before any SQL starts.
+        password_hash = validate_new_password(password, breach_checker)
 
         # 2. Single DB transaction (committed by the router): lock token row and apply.
         now = self._now()

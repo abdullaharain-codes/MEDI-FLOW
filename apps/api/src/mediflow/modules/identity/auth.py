@@ -101,10 +101,12 @@ class AuthService:
         results = pipe.execute()
         count = int(results[-2])  # hincrby is second-to-last in both pipelines
 
-        # Unknown and ineligible accounts always run exactly one dummy Argon2id verify.
-        verify_password(password, _DUMMY_PASSWORD_HASH)
+        # Persist the 5th-failure lock before running Argon2id (matching DB lock ordering).
         if count >= MAX_FAILED_ATTEMPTS:
             self._redis.hset(key, "locked_until", _iso_z(now + LOCKOUT_DURATION))
+
+        # Unknown and ineligible accounts always run exactly one dummy Argon2id verify.
+        verify_password(password, _DUMMY_PASSWORD_HASH)
         raise InvalidCredentials()
 
     def _record_known_failure(self, account: Account, now: datetime) -> None:
