@@ -1,17 +1,67 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f8f6;
-  --foreground: #17211a;
+  /* design.md section 10 tokens (light theme only for MVP). */
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --text: #0f172a;
+  --text-muted: #475569;
   --surface: #ffffff;
-  --border: #d7ddd8;
-  --ok: #1f7a45;
-  --bad: #b53a2d;
+  --background: #f8fafc;
+  --border: #e2e8f0;
+  --border-input: #64748b;
+  --success: #15803d;
+  --warning: #92400e;
+  --danger: #b91c1c;
+  --info: #1d4ed8;
+
+  /* Aliases kept for the existing P0.1 health page. */
+  --ok: var(--success);
+  --bad: var(--danger);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--text-muted);
+  --color-surface: var(--surface);
+  --color-background: var(--background);
+  --color-border: var(--border);
+  --color-input-border: var(--border-input);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  /* Radius: 8px controls, 12px cards. */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+
+  /* Type scale: page title 24/32, section 18/28. */
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 2rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.75rem;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
