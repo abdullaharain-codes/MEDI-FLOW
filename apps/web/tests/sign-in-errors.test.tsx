@@ -42,6 +42,29 @@ function submitSignIn() {
   );
 }
 
+describe("sign-in forgot password link (IAM-06)", () => {
+  beforeEach(() => {
+    mockPush.mockReset();
+    setCsrfToken(null);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    setCsrfToken(null);
+  });
+
+  it('shows "Forgot password?" linking to /staff/reset-password', () => {
+    render(<StaffSignInPage />);
+    const link = screen.getByRole("link", {
+      name: messages.signIn.forgotPasswordLink,
+    });
+    expect(link.textContent).toBe("Forgot password?");
+    expect(link).toHaveAttribute("href", "/staff/reset-password");
+  });
+});
+
 describe("/staff/sign-in error handling", () => {
   beforeEach(() => {
     mockPush.mockReset();

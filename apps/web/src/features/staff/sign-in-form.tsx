@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
@@ -163,22 +164,32 @@ export function SignInForm() {
               )}
             </FormField>
 
-            <FormField
-              id="signin-password"
-              label={messages.signIn.passwordLabel}
-              error={errors.password?.message}
-            >
-              {(fieldProps) => (
-                <Input
-                  {...register("password")}
-                  id={fieldProps.id}
-                  type="password"
-                  autoComplete="current-password"
-                  aria-describedby={fieldProps["aria-describedby"]}
-                  aria-invalid={fieldProps["aria-invalid"]}
-                />
-              )}
-            </FormField>
+            <div>
+              <FormField
+                id="signin-password"
+                label={messages.signIn.passwordLabel}
+                error={errors.password?.message}
+              >
+                {(fieldProps) => (
+                  <Input
+                    {...register("password")}
+                    id={fieldProps.id}
+                    type="password"
+                    autoComplete="current-password"
+                    aria-describedby={fieldProps["aria-describedby"]}
+                    aria-invalid={fieldProps["aria-invalid"]}
+                  />
+                )}
+              </FormField>
+              <div className="mt-1 flex justify-end">
+                <Link
+                  href="/staff/reset-password"
+                  className="inline-flex min-h-11 items-center text-sm leading-5 font-medium text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {messages.signIn.forgotPasswordLink}
+                </Link>
+              </div>
+            </div>
 
             {factorMode === "code" ? (
               <div>

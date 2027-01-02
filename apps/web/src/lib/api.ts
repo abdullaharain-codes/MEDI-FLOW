@@ -90,6 +90,15 @@ export interface MeResponse {
   csrf_token: string;
 }
 
+export interface PasswordResetRequest {
+  email: string;
+}
+
+export interface PasswordResetConfirmRequest {
+  token: string;
+  password: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -242,6 +251,28 @@ export async function getMe(signal?: AbortSignal): Promise<MeResponse> {
     }
     throw error;
   }
+}
+
+export function requestPasswordReset(
+  input: PasswordResetRequest,
+  signal?: AbortSignal,
+): Promise<Record<string, boolean>> {
+  return request<Record<string, boolean>>("/auth/password-reset/request", {
+    method: "POST",
+    body: { email: input.email },
+    signal,
+  });
+}
+
+export function confirmPasswordReset(
+  input: PasswordResetConfirmRequest,
+  signal?: AbortSignal,
+): Promise<Record<string, boolean>> {
+  return request<Record<string, boolean>>("/auth/password-reset/confirm", {
+    method: "POST",
+    body: { token: input.token, password: input.password },
+    signal,
+  });
 }
 
 export async function signOut(signal?: AbortSignal): Promise<void> {

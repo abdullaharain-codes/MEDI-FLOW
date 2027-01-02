@@ -5,8 +5,10 @@ import {
   CSRF_HEADER_NAME,
   NetworkError,
   acceptInvite,
+  confirmPasswordReset,
   getCsrfToken,
   getMe,
+  requestPasswordReset,
   setCsrfToken,
   signIn,
   signOut,
@@ -234,5 +236,60 @@ describe("typed API client", () => {
       "/api/v1/auth/invite/verify",
       expect.objectContaining({ method: "POST", credentials: "same-origin" }),
     );
+  });
+
+  it("requestPasswordReset posts only email to /auth/password-reset/request without touching CSRF", async () => {
+    setCsrfToken("keep-csrf");
+    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse(200, {}));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await requestPasswordReset({ email: "staff@example.org" });
+    expect(result).toEqual({});
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/auth/password-reset/request");
+    expect(init.method).toBe("POST");
+    expect(init.credentials).toBe("same-origin");
+    expect(init.cache).toBe("no-store");
+    expect(new Headers(init.headers).get(CSRF_HEADER_NAME)).toBeNull();
+    expect(JSON.parse(init.body as string)).toEqual({
+      email: "staff@example.org",
+    });
+    expect(getCsrfToken()).toBe("keep-csrf");
+  });
+
+  it("confirmPasswordReset posts only token and password to /auth/password-reset/confirm and surfaces fields", async () => {
+    setCsrfToken(null);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, {}))
+      .mockResolvedValueOnce(
+        jsonResponse(422, {
+          code: "VALIDATION_FAILED",
+          message: "The submitted data is invalid.",
+          request_id: "req-c1",
+          fields: { token: "This link is invalid or expired." },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await confirmPasswordReset({ token: "tok-unit", password: "new-pass-12345" });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/auth/password-reset/confirm");
+    expect(JSON.parse(init.body as string)).toEqual({
+      token: "tok-unit",
+      password: "new-pass-12345",
+    });
+    expect(new Headers(init.headers).get(CSRF_HEADER_NAME)).toBeNull();
+    expect(getCsrfToken()).toBeNull();
+
+    await expect(
+      confirmPasswordReset({ token: "tok-unit", password: "new-pass-12345" }),
+    ).rejects.toMatchObject({
+      status: 422,
+      code: "VALIDATION_FAILED",
+      requestId: "req-c1",
+      fields: { token: "This link is invalid or expired." },
+    });
   });
 });

@@ -35,7 +35,7 @@ Scope: screens for R0 to R2. Requirements: SRS section 12.
 | ID | Screen | Route | Rel | Key content |
 |---|---|---|---|---|
 | S-01 | Staff sign-in and MFA | `/staff/sign-in` | R0 | Password, code, recovery code |
-| S-02 | Accept invite, reset | `/staff/accept-invite` | R0 | Password rules, authenticator QR |
+| S-02 | Accept invite, reset | `/staff/accept-invite, /staff/reset-password` | R0 | Password rules, authenticator QR |
 | S-03 | Staff and roles | `/staff/admin/users` | R0 | List, invite, assign scope |
 | S-04 | Organization and branches | `/staff/admin/org` | R0 | Branch states, rooms |
 | P-01 | Home | `/` | R1 | Search for doctor or service, cities |

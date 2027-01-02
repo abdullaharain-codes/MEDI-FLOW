@@ -58,6 +58,33 @@ export const invitePasswordSchema = z
 
 export type InvitePasswordFormValues = z.infer<typeof invitePasswordSchema>;
 
+// Same IAM-01 12-128 password rule and confirmation check as invite acceptance.
+export const resetConfirmSchema = invitePasswordSchema;
+export type ResetConfirmFormValues = InvitePasswordFormValues;
+
+export const resetRequestSchema = z
+  .object({
+    email: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    const email = values.email.trim();
+    if (email.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["email"],
+        message: messages.errors.emailRequired,
+      });
+    } else if (email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["email"],
+        message: messages.errors.emailInvalid,
+      });
+    }
+  });
+
+export type ResetRequestFormValues = z.infer<typeof resetRequestSchema>;
+
 export const inviteVerifySchema = z.object({
   code: z.string().regex(TOTP_CODE_RE, messages.errors.codeFormat),
 });
