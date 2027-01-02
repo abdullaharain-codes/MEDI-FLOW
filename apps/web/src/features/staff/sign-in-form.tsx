@@ -130,6 +130,7 @@ export function SignInForm() {
         </CardDescription>
 
         <form
+          method="post"
           className="mt-6"
           noValidate
           onSubmit={(event) => {

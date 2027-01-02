@@ -76,7 +76,7 @@ function confirmResetFormLinks(formErrors: object) {
   return links;
 }
 
-function RequestResetForm() {
+export function RequestResetForm() {
   const {
     register,
     handleSubmit,
@@ -139,6 +139,7 @@ function RequestResetForm() {
       </CardDescription>
 
       <form
+        method="post"
         className="mt-6"
         noValidate
         onSubmit={(event) => {
@@ -196,7 +197,7 @@ function RequestResetForm() {
   );
 }
 
-function ConfirmResetForm({
+export function ConfirmResetForm({
   token,
   onTokenInvalid,
   onSuccess,
@@ -249,6 +250,7 @@ function ConfirmResetForm({
       </CardDescription>
 
       <form
+        method="post"
         className="mt-6"
         noValidate
         onSubmit={(event) => {
@@ -342,7 +344,7 @@ export function ResetPasswordFlow() {
         </CardContent>
       ) : null}
 
-      {token === null || requestNewLink ? (
+      {tokenSnapshot.kind === "client" && (token === null || requestNewLink) ? (
         <RequestResetForm />
       ) : null}
 

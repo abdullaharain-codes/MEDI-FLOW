@@ -105,7 +105,7 @@ interface PasswordStepProps {
   onTokenInvalid: (message: string) => void;
 }
 
-function PasswordStep({
+export function PasswordStep({
   token,
   onAccepted,
   onTokenInvalid,
@@ -164,6 +164,7 @@ function PasswordStep({
       </CardDescription>
 
       <form
+        method="post"
         className="mt-6"
         noValidate
         onSubmit={(event) => {
@@ -239,7 +240,7 @@ interface AuthenticatorStepProps {
   onTokenInvalid: (message: string) => void;
 }
 
-function AuthenticatorStep({
+export function AuthenticatorStep({
   token,
   secret,
   otpauthUri,
@@ -320,6 +321,7 @@ function AuthenticatorStep({
       </div>
 
       <form
+        method="post"
         className="mt-6"
         noValidate
         onSubmit={(event) => {

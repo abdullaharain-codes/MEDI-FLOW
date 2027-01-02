@@ -8,6 +8,18 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  async headers() {
+    return [
+      {
+        source: "/staff/accept-invite",
+        headers: [{ key: "Referrer-Policy", value: "origin" }],
+      },
+      {
+        source: "/staff/reset-password",
+        headers: [{ key: "Referrer-Policy", value: "origin" }],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
