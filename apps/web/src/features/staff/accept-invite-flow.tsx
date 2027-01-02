@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { QRCodeSVG } from "qrcode.react";
 import { useRouter } from "next/navigation";
@@ -33,6 +27,7 @@ import {
   type InvitePasswordFormValues,
   type InviteVerifyFormValues,
 } from "@/features/staff/schemas";
+import { useUrlToken } from "@/features/staff/use-url-token";
 
 type InviteStepState =
   | { kind: "password" }
@@ -40,20 +35,6 @@ type InviteStepState =
   | { kind: "totp"; secret: string; otpauthUri: string }
   | { kind: "recovery"; codes: string[] }
   | { kind: "done" };
-
-type TokenSnapshot =
-  { kind: "server" } | { kind: "client"; token: string | null };
-
-const SERVER_TOKEN_SNAPSHOT: TokenSnapshot = { kind: "server" };
-
-function subscribeToLocationChanges(): () => void {
-  // Token is read once per mount; history.replaceState does not change route content.
-  return () => {};
-}
-
-function getServerTokenSnapshot(): TokenSnapshot {
-  return SERVER_TOKEN_SNAPSHOT;
-}
 
 function StepIndicator({ current }: { current: 1 | 2 | 3 }) {
   const steps = [
@@ -124,7 +105,7 @@ interface PasswordStepProps {
   onTokenInvalid: (message: string) => void;
 }
 
-function PasswordStep({
+export function PasswordStep({
   token,
   onAccepted,
   onTokenInvalid,
@@ -183,6 +164,7 @@ function PasswordStep({
       </CardDescription>
 
       <form
+        method="post"
         className="mt-6"
         noValidate
         onSubmit={(event) => {
@@ -258,7 +240,7 @@ interface AuthenticatorStepProps {
   onTokenInvalid: (message: string) => void;
 }
 
-function AuthenticatorStep({
+export function AuthenticatorStep({
   token,
   secret,
   otpauthUri,
@@ -339,6 +321,7 @@ function AuthenticatorStep({
       </div>
 
       <form
+        method="post"
         className="mt-6"
         noValidate
         onSubmit={(event) => {
@@ -538,43 +521,8 @@ function InvalidLinkCard({ message }: { message: string }) {
 
 export function AcceptInviteFlow() {
   const router = useRouter();
-  const tokenSnapshotRef = useRef<TokenSnapshot | null>(null);
-  const getClientTokenSnapshot = useCallback((): TokenSnapshot => {
-    if (tokenSnapshotRef.current === null) {
-      const raw = new URLSearchParams(window.location.search).get("token");
-      tokenSnapshotRef.current = {
-        kind: "client",
-        token: raw !== null && raw !== "" ? raw : null,
-      };
-    }
-    return tokenSnapshotRef.current;
-  }, []);
-
-  const tokenSnapshot = useSyncExternalStore(
-    subscribeToLocationChanges,
-    getClientTokenSnapshot,
-    getServerTokenSnapshot,
-  );
+  const tokenSnapshot = useUrlToken();
   const [step, setStep] = useState<InviteStepState>({ kind: "password" });
-
-  useEffect(() => {
-    if (tokenSnapshot.kind !== "client") {
-      return;
-    }
-    // Strip token from address bar synchronously before further requests can
-    // send it in Referer, then reconcile Next's router state via router.replace
-    // so history.state, useSearchParams and Back/Forward also exclude the token.
-    // (Next's patched replaceState alone re-attaches its cached router tree.)
-    if (window.location.search !== "" || window.location.hash !== "") {
-      History.prototype.replaceState.call(
-        window.history,
-        null,
-        "",
-        window.location.pathname,
-      );
-      router.replace(window.location.pathname, { scroll: false });
-    }
-  }, [tokenSnapshot, router]);
 
   const token = tokenSnapshot.kind === "client" ? tokenSnapshot.token : null;
 

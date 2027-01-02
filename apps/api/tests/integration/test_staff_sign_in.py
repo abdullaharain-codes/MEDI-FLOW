@@ -1,4 +1,4 @@
-"""Strict integration tests for staff sign-in and sessions (IAM-02, IAM-04, IAM-05)."""
+"""Strict integration tests for staff sign-in and sessions (IAM-02, IAM-04, IAM-05, IAM-09)."""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ from mediflow.modules.identity.auth import MAX_FAILED_ATTEMPTS
 from mediflow.modules.identity.models import Account, MfaDevice, OutboxEvent, RecoveryCode
 from mediflow.modules.identity.models import Session as AccountSession
 from mediflow.modules.identity.outbox import STAFF_LOCKOUT_ALERT_EVENT, publish_pending
+from mediflow.modules.identity.service import IdentityService
 from mediflow.modules.identity.sessions import SESSION_COOKIE_NAME
 
 pytestmark = pytest.mark.integration
@@ -410,6 +411,53 @@ def test_session_idle_hard_expiry_and_disabled_account(
     _assert_error(client.get(ME_URL), 401, SE)  # account not active
     client.cookies.clear()
     _assert_error(client.get(ME_URL), 401, SE)
+
+
+def test_disable_account_rejects_existing_session_on_next_request(
+    client: TestClient, db_engine: Engine, crypto: Crypto, settings: Settings
+) -> None:
+    # IAM-09: disabling an account ends all its sessions immediately, so a client
+    # that still holds its session cookie is rejected on its very next request.
+    seeded = _seed(db_engine, crypto)
+    _ok(client, seeded)
+    assert client.get(ME_URL).status_code == 200
+    held_cookie = client.cookies.get(SESSION_COOKIE_NAME)
+    assert held_cookie is not None
+
+    now = utc_now()
+    with OrmSession(db_engine) as s:
+        s.add(
+            AccountSession(
+                account_id=seeded.account_id,
+                token_hash=hash_token("second-active-session"),
+                last_seen_at=now,
+                expires_at=now + timedelta(hours=12),
+            )
+        )
+        s.commit()
+
+    with OrmSession(db_engine) as s:
+        service = IdentityService(s, crypto, settings.app_origin)
+        assert service.disable_account(seeded.email.upper()) == 2
+        s.commit()
+
+    # Cookie is still held by the client (server does not rely on cookie deletion).
+    assert client.cookies.get(SESSION_COOKIE_NAME) == held_cookie
+    _assert_error(client.get(ME_URL), 401, SE)  # very next request rejected
+    _assert_error(client.get(ME_URL), 401, SE)  # still rejected afterwards
+
+    # Explicit replay of the pre-disable cookie value in a fresh jar also fails.
+    client.cookies.clear()
+    client.cookies.set(SESSION_COOKIE_NAME, held_cookie, domain="testserver")
+    _assert_error(client.get(ME_URL), 401, SE)
+
+    with OrmSession(db_engine) as s:
+        account = s.scalar(select(Account).where(Account.id == seeded.account_id))
+        rows = s.scalars(
+            select(AccountSession).where(AccountSession.account_id == seeded.account_id)
+        ).all()
+        assert account is not None and account.status == "disabled"
+        assert len(rows) == 2 and all(row.revoked_at is not None for row in rows)
 
 
 def test_sign_out_origin_csrf_revocation_and_cookie_clear(

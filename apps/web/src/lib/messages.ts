@@ -105,6 +105,37 @@ export const messages = {
       "Your account is temporarily locked after repeated failed attempts.",
     tryAgainAtLabel: "You can try again at (local time):",
     rateLimitHelp: "Please wait a few minutes before trying again.",
+    forgotPasswordLink: "Forgot password?",
+  },
+  reset: {
+    loading: "Loading password reset...",
+    requestTitle: "Reset your password",
+    requestDescription:
+      "Enter your work email address and we will send you a reset link if you have an active staff account.",
+    emailLabel: "Email address",
+    requestButton: "Send reset link",
+    requestingButton: "Sending reset link...",
+    requestSentTitle: "Check your email",
+    requestSentMessage:
+      "If this email belongs to an active staff account, a reset link has been sent. It is valid for 30 minutes.",
+    backToSignInLink: "Back to sign in",
+    confirmTitle: "Choose a new password",
+    confirmDescription:
+      "Use 12 to 128 characters. Resetting your password signs you out of all active sessions.",
+    passwordLabel: "Password",
+    passwordHint:
+      "Use 12 to 128 characters. Letters, numbers, spaces and symbols in any combination are allowed; there are no composition rules.",
+    confirmPasswordLabel: "Confirm password",
+    confirmButton: "Set new password",
+    confirmingButton: "Setting new password...",
+    invalidLinkTitle: "Reset link unavailable",
+    invalidLinkHelp:
+      "This link may have expired, already been used or been replaced. Request a new reset link to continue.",
+    requestNewLink: "Request a new reset link",
+    successTitle: "Password reset complete",
+    successMessage:
+      "Your password has been reset. Sign in with your new password and your authenticator app or a recovery code.",
+    signInLink: "Go to sign in",
   },
   staffHome: {
     title: "Staff session",
